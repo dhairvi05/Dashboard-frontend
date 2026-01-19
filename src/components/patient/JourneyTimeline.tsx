@@ -15,92 +15,74 @@ interface Journey {
 
 interface JourneyTimelineProps {
   journey: Journey;
+  fitmentCompleted: boolean;
 }
 
-export function JourneyTimeline({ journey }: JourneyTimelineProps) {
+export function JourneyTimeline({ journey, fitmentCompleted }: JourneyTimelineProps) {
+  if (!fitmentCompleted) {
+    return null;
+  }
   return (
-    <div className="rounded-xl p-8 mb-6 relative">
-      <div className="mb-12">
-        <h2 className="text-gray-900 text-center mb-2">🌟 Patient's Journey Timeline</h2>
-        <p className="text-gray-600 text-center">Tracking progress from initial assessment to future outlook</p>
+    <div className="bg-white rounded-xl shadow-md p-8 mb-6">
+      <div className="mb-8">
+        <h2 className="text-gray-900 text-center mb-2">🌟 Patient's Journey</h2>
+        <p className="text-gray-600 text-center">Life transformation through assistive technology</p>
       </div>
       
-      {/* Timeline Container */}
-      <div className="relative px-4">
-        {/* Timeline Line */}
-        <div className="absolute top-24 left-[10%] right-[10%] h-0.5 bg-gradient-to-r from-red-300 via-yellow-300 to-emerald-300"></div>
-        
-        {/* Timeline Stages */}
-        <div className="grid grid-cols-5 gap-6 relative">
-          {/* Stage 1 */}
-          <div className="flex flex-col items-center group">
-            <div className="text-center mb-2">
-              <p className="text-gray-500">{new Date(journey.stages.stage1Date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</p>
+      {/* Three Journey Blocks */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Before Fitment */}
+        <div className="bg-gradient-to-br from-red-50 to-orange-50 rounded-xl p-6 border-2 border-red-200 shadow-md hover:shadow-lg transition-shadow">
+          <div className="flex items-center justify-center mb-4">
+            <div className="w-16 h-16 bg-gradient-to-br from-red-500 to-orange-500 rounded-full flex items-center justify-center text-white shadow-lg">
+              <span className="text-2xl">📋</span>
             </div>
-            <div className="w-16 h-16 bg-gradient-to-br from-red-500 to-orange-500 rounded-full flex items-center justify-center text-white shadow-lg z-10 mb-6 group-hover:scale-110 transition-transform duration-300 border-4 border-white">
-              <span className="text-xl font-bold">1</span>
-            </div>
-            <div className="bg-white rounded-xl p-5 shadow-md hover:shadow-xl transition-shadow duration-300 w-full border border-gray-100">
-              <h3 className="text-red-600 mb-3 text-center">Before Service</h3>
+          </div>
+          <h3 className="text-red-700 text-center mb-4 font-semibold">Before Fitment</h3>
+          <div className="space-y-3">
+            <div>
+              <p className="text-gray-500 text-sm mb-1">Initial Condition</p>
               <p className="text-gray-700 leading-relaxed">{journey.beforeService}</p>
             </div>
           </div>
+        </div>
 
-          {/* Stage 2 */}
-          <div className="flex flex-col items-center group">
-            <div className="text-center mb-2">
-              <p className="text-gray-500">{new Date(journey.stages.stage2Date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</p>
-            </div>
-            <div className="w-16 h-16 bg-gradient-to-br from-orange-500 to-amber-500 rounded-full flex items-center justify-center text-white shadow-lg z-10 mb-6 group-hover:scale-110 transition-transform duration-300 border-4 border-white">
-              <span className="text-xl font-bold">2</span>
-            </div>
-            <div className="bg-white rounded-xl p-5 shadow-md hover:shadow-xl transition-shadow duration-300 w-full border border-gray-100">
-              <h3 className="text-orange-600 mb-3 text-center">Amount Provided</h3>
-              <p className="text-gray-700 leading-relaxed">{journey.whenAmountProvided}</p>
+        {/* During Fitment */}
+        <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-6 border-2 border-blue-200 shadow-md hover:shadow-lg transition-shadow">
+          <div className="flex items-center justify-center mb-4">
+            <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-indigo-500 rounded-full flex items-center justify-center text-white shadow-lg">
+              <span className="text-2xl">⚙️</span>
             </div>
           </div>
-
-          {/* Stage 3 */}
-          <div className="flex flex-col items-center group">
-            <div className="text-center mb-2">
-              <p className="text-gray-500">{new Date(journey.stages.stage3Date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</p>
+          <h3 className="text-blue-700 text-center mb-4 font-semibold">During Fitment</h3>
+          <div className="space-y-3">
+            <div>
+              <p className="text-gray-500 text-sm mb-1">Amount Provided</p>
+              <p className="text-gray-700 leading-relaxed">{journey.whenAmountProvided}</p>
             </div>
-            <div className="w-16 h-16 bg-gradient-to-br from-amber-500 to-yellow-500 rounded-full flex items-center justify-center text-white shadow-lg z-10 mb-6 group-hover:scale-110 transition-transform duration-300 border-4 border-white">
-              <span className="text-xl font-bold">3</span>
-            </div>
-            <div className="bg-white rounded-xl p-5 shadow-md hover:shadow-xl transition-shadow duration-300 w-full border border-gray-100">
-              <h3 className="text-amber-600 mb-3 text-center">Service Impact</h3>
+            <div className="pt-2">
+              <p className="text-gray-500 text-sm mb-1">Service Impact</p>
               <p className="text-gray-700 leading-relaxed">{journey.serviceUsefulness}</p>
             </div>
           </div>
+        </div>
 
-          {/* Stage 4 */}
-          <div className="flex flex-col items-center group">
-            <div className="text-center mb-2">
-              <p className="text-gray-500">{new Date(journey.stages.stage4Date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</p>
-            </div>
-            <div className="w-16 h-16 bg-gradient-to-br from-green-500 to-emerald-500 rounded-full flex items-center justify-center text-white shadow-lg z-10 mb-6 group-hover:scale-110 transition-transform duration-300 border-4 border-white">
-              <span className="text-xl font-bold">4</span>
-            </div>
-            <div className="bg-white rounded-xl p-5 shadow-md hover:shadow-xl transition-shadow duration-300 w-full border border-gray-100">
-              <h3 className="text-green-600 mb-3 text-center">Current Earnings</h3>
-              <p className="text-gray-700 leading-relaxed">
-                <span className="block text-emerald-700 mb-1">₹{journey.currentEarnings.toLocaleString()}/month</span>
-                Achieving financial independence through gainful employment.
-              </p>
+        {/* Future Scope */}
+        <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-6 border-2 border-green-200 shadow-md hover:shadow-lg transition-shadow">
+          <div className="flex items-center justify-center mb-4">
+            <div className="w-16 h-16 bg-gradient-to-br from-green-500 to-emerald-500 rounded-full flex items-center justify-center text-white shadow-lg">
+              <span className="text-2xl">🚀</span>
             </div>
           </div>
-
-          {/* Stage 5 */}
-          <div className="flex flex-col items-center group">
-            <div className="text-center mb-2">
-              <p className="text-gray-500">{new Date(journey.stages.stage5Date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</p>
+          <h3 className="text-green-700 text-center mb-4 font-semibold">Future Scope</h3>
+          <div className="space-y-3">
+            <div>
+              <p className="text-gray-500 text-sm mb-1">Current Earnings</p>
+              <p className="text-emerald-700 font-bold text-lg mb-2">₹{journey.currentEarnings.toLocaleString()}/month</p>
+              <p className="text-gray-600 text-sm">Achieving financial independence through gainful employment.</p>
             </div>
-            <div className="w-16 h-16 bg-gradient-to-br from-emerald-500 to-teal-500 rounded-full flex items-center justify-center text-white shadow-lg z-10 mb-6 group-hover:scale-110 transition-transform duration-300 border-4 border-white">
-              <span className="text-xl font-bold">5</span>
-            </div>
-            <div className="bg-white rounded-xl p-5 shadow-md hover:shadow-xl transition-shadow duration-300 w-full border border-gray-100">
-              <h3 className="text-emerald-600 mb-3 text-center">Future Outlook</h3>
+            <div className="pt-2">
+              <p className="text-gray-500 text-sm mb-1">Future Outlook</p>
               <p className="text-gray-700 leading-relaxed">{journey.futureUpgradeAbility}</p>
             </div>
           </div>

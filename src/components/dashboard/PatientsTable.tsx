@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import { useState } from 'react';
 
 interface Patient {
   id: string;
@@ -6,6 +7,7 @@ interface Patient {
   profilePic?: string;
   moneySpent: number;
   stage: number;
+  project: string;
 }
 
 interface PatientsTableProps {
@@ -14,6 +16,7 @@ interface PatientsTableProps {
 
 export function PatientsTable({ patients }: PatientsTableProps) {
   const navigate = useNavigate();
+  const [selectPatient, setSelectPatient] = useState<Patient | null>(null);
 
   const getStageColor = (stage: number) => {
     if (stage <= 2) return 'bg-red-100 text-red-800';
@@ -43,8 +46,11 @@ export function PatientsTable({ patients }: PatientsTableProps) {
           <thead className="bg-gray-50">
             <tr>
               <th className="px-6 py-3 text-left text-gray-600">Patient Name</th>
+              <th className="px-6 py-3 text-left text-gray-600">Project</th>
+              <th className="px-6 py-3 text-left text-gray-600">Money Spent</th>
               <th className="px-6 py-3 text-left text-gray-600">Current Stage</th>
               <th className="px-6 py-3 text-left text-gray-600">Status</th>
+
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-200">
@@ -68,6 +74,10 @@ export function PatientsTable({ patients }: PatientsTableProps) {
                     />)}
                     <span className="text-gray-900">{patient.name}</span>
                   </div>
+                </td>
+                <td className="px-6 py-4 text-gray-700">{patient.project}</td>
+                <td className="px-6 py-4 text-gray-900">
+                  ₹{patient.moneySpent.toLocaleString()}
                 </td>
                 <td className="px-6 py-4">
                   <span className={`px-3 py-1 rounded-full ${getStageColor(patient.stage)}`}>

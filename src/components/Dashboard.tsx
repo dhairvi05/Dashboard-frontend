@@ -1,7 +1,8 @@
 import { useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { StatsCards } from './dashboard/StatsCards';
-import { SpendingChart } from './dashboard/SpendingChart';
+// import { SpendingChart } from './dashboard/SpendingChart';
+import { UtilizationChart } from './dashboard/UtilizationChart';
 import { PatientsTable } from './dashboard/PatientsTable';
 import { Header } from '../components/shared/Header';
 import '../styles/global.css';
@@ -13,23 +14,28 @@ interface DashboardProps {
 export function Dashboard({onLogout}: DashboardProps) {
   const navigate = useNavigate();
   const [patientList, setPatientList] = useState<any[]>([]);
-  const totalSpent = patientList.reduce((sum, p) => sum + (p.moneySpent ?? 0), 0);
-  const totalUsers = patientList.length;
+  const [selectedProject, setSelectedProject] = useState<string>('all');
+  const filteredPatients = patientList;
+  const totalSpent = filteredPatients.reduce((sum, p) => sum + (p.moneySpent ?? 0), 0);
+  const totalUsers = filteredPatients.length;
 
   // Prepare data for the graph - cumulative spending over patients
-  const graphData = [...patientList]
-    .sort((a, b) => new Date(a.dateOfFitment || "").getTime() - new Date(b.dateOfFitment || "").getTime())
-    .map((patient, index) => ({
-      name: patient.name?.split(' ')[0] ?? "",
-      amount: patient.moneySpent ?? 0,
-      cumulative: patientList.slice(0, index + 1).reduce((sum, p) => sum + (p.moneySpent ?? 0), 0)
-    }));
+  // const graphData = [...patientList]
+  //   .sort((a, b) => new Date(a.dateOfFitment || "").getTime() - new Date(b.dateOfFitment || "").getTime())
+  //   .map((patient, index) => ({
+  //     name: patient.name?.split(' ')[0] ?? "",
+  //     amount: patient.moneySpent ?? 0,
+  //     cumulative: patientList.slice(0, index + 1).reduce((sum, p) => sum + (p.moneySpent ?? 0), 0)
+  //   }));
+
+
 
   useEffect(() => {
   const loadDashboardData = async () => {
     try {
+      const projParam = selectedProject === 'all' ? '' : `?projectId=${selectedProject}`;
       // 1️⃣ Fetch stages
-      const stageRes = await fetch(`${process.env.REACT_APP_API_URL}/patients`);
+      const stageRes = await fetch(`${process.env.REACT_APP_API_URL}/patients/${projParam}`);
       const stageData = await stageRes.json();
 
       const stageMap = new Map<string, number>();
@@ -38,7 +44,7 @@ export function Dashboard({onLogout}: DashboardProps) {
       });
 
       // 2️⃣ Fetch old detailed data
-      const res = await fetch(`${process.env.REACT_APP_API_URL}/clinicians-full`);
+      const res = await fetch(`${process.env.REACT_APP_API_URL}/clinicians-full${projParam}`);
       const data = await res.json();
 
       // 3️⃣ KEEP your old mapping, change ONLY stage
@@ -47,6 +53,7 @@ export function Dashboard({onLogout}: DashboardProps) {
         name: row.p_name,
         age: row.age,
         moneySpent: Number(row.money_spent) || 0,
+        project: `Project ${row.project_id}`,
 
         // ✅ THIS IS THE IMPORTANT LINE
         stage: stageMap.get(row.p_id?.toString()) ?? 1,
@@ -106,7 +113,7 @@ export function Dashboard({onLogout}: DashboardProps) {
   };
 
   loadDashboardData();
-}, []);
+}, [selectedProject]);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-8">
@@ -117,9 +124,9 @@ export function Dashboard({onLogout}: DashboardProps) {
           onLogout={onLogout}
         />
 
-        <StatsCards totalSpent={totalSpent} totalUsers={totalUsers} />
-        <SpendingChart graphData={graphData} />
-        <PatientsTable patients={patientList} />
+        <StatsCards totalSpent={totalSpent} totalUsers={totalUsers} selectedProject={selectedProject} onProjectChange={setSelectedProject}/>
+        <UtilizationChart patients={filteredPatients} />
+        <PatientsTable patients={filteredPatients} />
       </div>
     </div>
   );

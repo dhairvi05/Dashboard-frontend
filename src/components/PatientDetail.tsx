@@ -177,13 +177,30 @@ const toISODate = (date: Date) => date.toISOString().split('T')[0];
 
     setPatient(mappedPatient);
 
+    const EMPTY_STAGE = { completed: false, date: null };
+
+    const DEFAULT_PROCESS_STAGES = {
+      enquire: EMPTY_STAGE,
+      evaluation: EMPTY_STAGE,
+      rehabilitation: EMPTY_STAGE,
+      demo: EMPTY_STAGE,
+      trialFit: EMPTY_STAGE,
+      fitment: EMPTY_STAGE,
+      oneMonthFollowUp: EMPTY_STAGE,
+      threeMonthFollowUp: EMPTY_STAGE,
+    };
+
     fetch(`${process.env.REACT_APP_API_URL}/patients/${id}/stages`)
     .then(res => res.json())
     .then(stageData => {
-      const defaultStage = {completed: false, date: null}
+      // const defaultStage = {completed: false, date: null}
+      console.log("STAGE DATA FROM BACKEND:", stageData);
       setPatient((prev: any) => ({
         ...prev,
-        processStages: generatedProcessStages,
+        processStages: {
+          ...DEFAULT_PROCESS_STAGES,
+          ...stageData,
+        },
       }));
     });
   });
@@ -367,8 +384,8 @@ const toISODate = (date: Date) => date.toISOString().split('T')[0];
         </button>
 
         <PatientHeader patient={patient} />
-        <JourneyTimeline journey={patient.journey} />
         <ProcessStages processStages={patient.processStages} />
+        <JourneyTimeline journey={patient.journey} fitmentCompleted={patient.processStages.fitment.completed} />
         <DeviceInfo grippyDevice={patient.grippyDevice} />
         <AnalyticsTabs 
           patientId={patient.id}
