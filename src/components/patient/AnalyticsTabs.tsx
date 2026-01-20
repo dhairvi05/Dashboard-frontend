@@ -224,7 +224,7 @@ export function AnalyticsTabs({ patientId,usageHoursData, analytics }: Analytics
       </div>
 
       {/* Device Usage Pie Charts */}
-      <div className="mt-12">
+      {/* <div className="mt-12">
         <h3 className="text-gray-800 mb-6">Device Usage Data Distribution</h3>
         <div className="flex justify-center gap-3 mb-4">
         <button id="tab-week"
@@ -308,8 +308,8 @@ export function AnalyticsTabs({ patientId,usageHoursData, analytics }: Analytics
               </PieChart>
             </ResponsiveContainer>
           </div>
-        </div>
-      </div>
+        </div> */}
     </div>
+    // </div>
   );
 }

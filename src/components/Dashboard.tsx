@@ -77,23 +77,23 @@ export function Dashboard({onLogout}: DashboardProps) {
         processStages: {},
 
         service: {
-          lastServiceCall: row.date_visited?.split("T")[0],
-          nextServiceCall: row.next_service_call?.split("T")[0],
+          lastServiceCall: row.date_visited ? row.date_visited.split("T")[0] : null,
+          nextServiceCall: row.next_service_call?.split("T")[0] ?? null, 
           daysWithoutIssues: null,
           lastUsedLocation: "",
         },
 
         grippyDevice: {
           grippyId: row.g_id,
-          usageHours: null,
-          maxTemp: null,
-          minTemp: null,
-          chargeCycle: null,
-          numberOfCycles: null,
+          usageHours: row.usage_hours,
+          maxTemp: row.max_temp,
+          minTemp: row.min_temp,
+          chargeCycle: row.charge_cycle,
+          numberOfCycles: row.number_of_cycles,
           clinicVisited: true,
-          dateVisit: row.date_visited?.split("T")[0],
-          dateSent: row.date_sent?.split("T")[0],
-          typeOfService: row.service_provided,
+          dateVisit: row.date_visited ? row.date_visited.split("T")[0] : null,
+          dateSent: row.date_sent ? row.date_sent.split("T")[0] : null,
+          typeOfService: row.service_provided ?? null,
           usageHoursData: [],
         },
 

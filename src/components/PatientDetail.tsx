@@ -20,6 +20,32 @@ interface ServiceData {
   lastUsedLocation: string;
 }
 
+// const STAGE_OFFSETS = {
+//   enquire: 0,
+//   evaluation: 0,
+//   rehabilitation: 2,
+//   demo: 2,
+//   trialFit: 2,
+//   fitment: 2,
+//   oneMonthFollowUp: 30,
+//   threeMonthFollowUp: 90,
+// };
+
+type Stage = {
+  completed: boolean;
+  date: string | null;
+  status: 'completed' | 'ongoing' | 'due';
+};
+
+type StageKey =
+  | 'enquire'
+  | 'evaluation'
+  | 'rehabilitation'
+  | 'demo'
+  | 'trialFit'
+  | 'fitment'
+  | 'oneMonthFollowUp'
+  | 'threeMonthFollowUp';
 
 export function PatientDetail({onLogout}: PatientDetailProps) {
   const [patient, setPatient] = useState<any>(null);
@@ -75,40 +101,40 @@ const toISODate = (date: Date) => date.toISOString().split('T')[0];
     const oneMonthFollowUpDate = addMonths(fitmentDate, 1);
     const threeMonthFollowUpDate = addMonths(oneMonthFollowUpDate, 3);
 
-    const generatedProcessStages = {
-      enquire: {
-        completed: false,
-        date: null,
-      },
-      evaluation: {
-        completed: true,
-        date: toISODate(evaluationDate),
-      },
-      rehabilitation: {
-        completed: false,
-        date: toISODate(rehabilitationDate),
-      },
-      demo: {
-        completed: false,
-        date: toISODate(demoDate),
-      },
-      trialFit: {
-        completed: false,
-        date: toISODate(trialFitDate),
-      },
-      fitment: {
-        completed: false,
-        date: toISODate(fitmentDate),
-      },
-      oneMonthFollowUp: {
-        completed: false,
-        date: toISODate(oneMonthFollowUpDate),
-      },
-      threeMonthFollowUp: {
-        completed: false,
-        date: toISODate(threeMonthFollowUpDate),
-      },
-    };
+    // const generatedProcessStages = {
+    //   enquire: {
+    //     completed: false,
+    //     date: null,
+    //   },
+    //   evaluation: {
+    //     completed: true,
+    //     date: toISODate(evaluationDate),
+    //   },
+    //   rehabilitation: {
+    //     completed: false,
+    //     date: toISODate(rehabilitationDate),
+    //   },
+    //   demo: {
+    //     completed: false,
+    //     date: toISODate(demoDate),
+    //   },
+    //   trialFit: {
+    //     completed: false,
+    //     date: toISODate(trialFitDate),
+    //   },
+    //   fitment: {
+    //     completed: false,
+    //     date: toISODate(fitmentDate),
+    //   },
+    //   oneMonthFollowUp: {
+    //     completed: false,
+    //     date: toISODate(oneMonthFollowUpDate),
+    //   },
+    //   threeMonthFollowUp: {
+    //     completed: false,
+    //     date: toISODate(threeMonthFollowUpDate),
+    //   },
+    // };
     
     const mappedPatient = {
       id: row.p_id.toString(),
@@ -149,7 +175,7 @@ const toISODate = (date: Date) => date.toISOString().split('T')[0];
            lastServiceCall: null,
            nextServiceCall: null,
            daysWithoutIssues: null,
-           lastUsedLocation: row.last_used_location ?? "—",
+           lastUsedLocation: "—",
         },
 
       grippyDevice: {
@@ -160,9 +186,9 @@ const toISODate = (date: Date) => date.toISOString().split('T')[0];
         chargeCycle: row.charge_cycles ?? null,
         numberOfCycles: row.number_of_cycles ?? null,
         clinicVisited: true,
-        dateVisit: row.date_visited?.split("T")[0],
-        dateSent: row.date_sent?.split("T")[0],
-        typeOfService: row.service_provided,
+        dateVisit: row.date_visited ? row.date_visited.split("T")[0] : null,
+        dateSent: row.date_sent ? row.date_sent.split("T")[0] : null,
+        typeOfService: row.service_provided ?? null,
         usageHoursData: [],
       },
 
@@ -179,30 +205,108 @@ const toISODate = (date: Date) => date.toISOString().split('T')[0];
 
     const EMPTY_STAGE = { completed: false, date: null };
 
-    const DEFAULT_PROCESS_STAGES = {
-      enquire: EMPTY_STAGE,
-      evaluation: EMPTY_STAGE,
-      rehabilitation: EMPTY_STAGE,
-      demo: EMPTY_STAGE,
-      trialFit: EMPTY_STAGE,
-      fitment: EMPTY_STAGE,
-      oneMonthFollowUp: EMPTY_STAGE,
-      threeMonthFollowUp: EMPTY_STAGE,
+    const DEFAULT_PROCESS_STAGES: Record<StageKey, Stage> = {
+      enquire: { completed: false, date: null, status: 'due' },
+      evaluation: { completed: false, date: null, status: 'due' },
+      rehabilitation: { completed: false, date: null, status: 'due' },
+      demo: { completed: false, date: null, status: 'due' },
+      trialFit: { completed: false, date: null, status: 'due' },
+      fitment: { completed: false, date: null, status: 'due' },
+      oneMonthFollowUp: { completed: false, date: null, status: 'due' },
+      threeMonthFollowUp: { completed: false, date: null, status: 'due' },
     };
+
+    const calculateProcessStageDates = () => {
+  const enquire = new Date();
+
+  const evaluation = new Date(enquire);
+  evaluation.setDate(evaluation.getDate() + 7);
+
+  const rehabilitation = new Date(evaluation);
+  rehabilitation.setDate(rehabilitation.getDate() + 2);
+
+  const demo = new Date(rehabilitation);
+  demo.setDate(demo.getDate() + 1);
+
+  const trialFit = new Date(demo);
+  trialFit.setDate(trialFit.getDate() + 1);
+
+  const fitment = new Date(trialFit);
+  fitment.setDate(fitment.getDate() + 1);
+
+  const oneMonthFollowUp = new Date(fitment);
+  oneMonthFollowUp.setMonth(oneMonthFollowUp.getMonth() + 1);
+
+  const threeMonthFollowUp = new Date(oneMonthFollowUp);
+  threeMonthFollowUp.setMonth(threeMonthFollowUp.getMonth() + 3);
+
+  const toISO = (d: Date) => d.toISOString().split("T")[0];
+
+  return {
+    enquire: toISO(enquire),
+    evaluation: toISO(evaluation),
+    rehabilitation: toISO(rehabilitation),
+    demo: toISO(demo),
+    trialFit: toISO(trialFit),
+    fitment: toISO(fitment),
+    oneMonthFollowUp: toISO(oneMonthFollowUp),
+    threeMonthFollowUp: toISO(threeMonthFollowUp),
+  };
+};
 
     fetch(`${process.env.REACT_APP_API_URL}/patients/${id}/stages`)
     .then(res => res.json())
     .then(stageData => {
-      // const defaultStage = {completed: false, date: null}
-      console.log("STAGE DATA FROM BACKEND:", stageData);
-      setPatient((prev: any) => ({
-        ...prev,
-        processStages: {
-          ...DEFAULT_PROCESS_STAGES,
-          ...stageData,
-        },
-      }));
-    });
+  const dates = calculateProcessStageDates();
+
+  const calculatedStages: Record<StageKey, Stage> = {
+    enquire: {
+      completed: stageData.enquire?.completed ?? false,
+      status: stageData.enquire?.status ?? 'completed',
+      date: dates.enquire,
+    },
+    evaluation: {
+      completed: stageData.evaluation?.completed ?? false,
+      status: stageData.evaluation?.status ?? 'completed',
+      date: dates.evaluation,
+    },
+    rehabilitation: {
+      completed: stageData.rehabilitation?.completed ?? false,
+      status: stageData.rehabilitation?.status ?? 'completed',
+      date: dates.rehabilitation,
+    },
+    demo: {
+      completed: stageData.demo?.completed ?? false,
+      status: stageData.demo?.status ?? 'ongoing',
+      date: dates.demo,
+    },
+    trialFit: {
+      completed: stageData.trialFit?.completed ?? false,
+      status: stageData.trialFit?.status ?? 'due',
+      date: dates.trialFit,
+    },
+    fitment: {
+      completed: stageData.fitment?.completed ?? false,
+      status: stageData.fitment?.status ?? 'due',
+      date: dates.fitment,
+    },
+    oneMonthFollowUp: {
+      completed: stageData.oneMonthFollowUp?.completed ?? false,
+      status: stageData.oneMonthFollowUp?.status ?? 'due',
+      date: dates.oneMonthFollowUp,
+    },
+    threeMonthFollowUp: {
+      completed: stageData.threeMonthFollowUp?.completed ?? false,
+      status: stageData.threeMonthFollowUp?.status ?? 'due',
+      date: dates.threeMonthFollowUp,
+    },
+  };
+
+  setPatient((prev: any) => ({
+    ...prev,
+    processStages: calculatedStages,
+  }));
+});
   });
 }, [id]);
 
