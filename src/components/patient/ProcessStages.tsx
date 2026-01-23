@@ -34,47 +34,6 @@ const stages = [
   { key: 'threeMonthFollowUp', title: '3-Month Follow Up' },
 ] as const;
 
-// function getStageStatus(
-//   stages: ProcessStagesData,
-//   stageIndex: number
-// ): 'completed' | 'ongoing' | 'due' {
-//   const stageKeys = [
-//     'enquire',
-//     'evaluation',
-//     'rehabilitation',
-//     'demo',
-//     'trialFit',
-//     'fitment',
-//     'oneMonthFollowUp',
-//     'threeMonthFollowUp',
-//   ] as const;
-
-//   const currentIndex = stageKeys.findIndex((key) => !stages[key].completed);
-//   if(currentIndex === -1) {
-//     return 'completed';
-//   }
-//   if(stageIndex < currentIndex) {
-//     return 'ongoing';
-//   }
-//   return 'due';
-
-//   const currentStage = stages[stageKeys[stageIndex]];
-
-//   if (currentStage.completed) {
-//     return 'completed';
-//   }
-
-//   // First incomplete stage after completed ones = ongoing
-//   if (stageIndex === 0) return 'ongoing';
-
-//   const prevStage = stages[stageKeys[stageIndex - 1]];
-//   if (prevStage.completed && !currentStage.completed) {
-//     return 'ongoing';
-//   }
-
-//   return 'due';
-// }
-
 function StageCard({
   title,
   stage,

@@ -25,7 +25,7 @@ export function JourneyTimeline({ journey, fitmentCompleted }: JourneyTimelinePr
   return (
     <div className="bg-white rounded-xl shadow-md p-8 mb-6">
       <div className="mb-8">
-        <h2 className="text-gray-900 text-center mb-2">🌟 Patient's Journey</h2>
+        <h2 className="text-gray-900 text-center mb-2"> Patient's Journey</h2>
         <p className="text-gray-600 text-center">Life transformation through assistive technology</p>
       </div>
       

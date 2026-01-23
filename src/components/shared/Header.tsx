@@ -9,7 +9,6 @@ interface HeaderProps {
 }
 
 export function Header({ title, subtitle, onLogout }: HeaderProps) {
-  // const [showModal, setShowModal] = useState(false);
 
   const handleLogout = () => {
     window.dataLayer.push({ event: 'logout' });
@@ -17,11 +16,6 @@ export function Header({ title, subtitle, onLogout }: HeaderProps) {
       onLogout();
     }, 800);
   };
-
-  // const handleLoginSuccess = () => {
-  //   setShowModal(false);
-  //   // User is "logged in" again
-  // };
 
   return (
     <>

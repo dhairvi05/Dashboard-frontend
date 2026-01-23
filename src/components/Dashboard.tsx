@@ -19,26 +19,14 @@ export function Dashboard({onLogout}: DashboardProps) {
   const totalSpent = filteredPatients.reduce((sum, p) => sum + (p.moneySpent ?? 0), 0);
   const totalUsers = filteredPatients.length;
 
-  // Prepare data for the graph - cumulative spending over patients
-  // const graphData = [...patientList]
-  //   .sort((a, b) => new Date(a.dateOfFitment || "").getTime() - new Date(b.dateOfFitment || "").getTime())
-  //   .map((patient, index) => ({
-  //     name: patient.name?.split(' ')[0] ?? "",
-  //     amount: patient.moneySpent ?? 0,
-  //     cumulative: patientList.slice(0, index + 1).reduce((sum, p) => sum + (p.moneySpent ?? 0), 0)
-  //   }));
-
-
-
   useEffect(() => {
   const loadDashboardData = async () => {
     try {
       const projParam = selectedProject === 'all' ? '' : `?projectId=${selectedProject}`;
       // 1️⃣ Fetch stages
-      const stageRes = await fetch(`${process.env.REACT_APP_API_URL}/patients/${projParam}`);
+      const stageRes = await fetch(`${process.env.REACT_APP_API_URL}/patients${projParam}`);
       const stageData = await stageRes.json();
-
-      const stageMap = new Map<string, number>();
+      const stageMap = new Map<number, number>();
       stageData.forEach((p: any) => {
         stageMap.set(p.id, p.stage);
       });
@@ -56,7 +44,7 @@ export function Dashboard({onLogout}: DashboardProps) {
         project: `Project ${row.project_id}`,
 
         // ✅ THIS IS THE IMPORTANT LINE
-        stage: stageMap.get(row.p_id?.toString()) ?? 1,
+        stage: stageMap.get(row.p_id) ?? row.s_id ?? 1,
 
         profilePic:
           "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=400",

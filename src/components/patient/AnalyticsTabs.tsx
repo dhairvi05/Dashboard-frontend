@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Brush, PieChart, Pie, Cell } from 'recharts';
 
 interface UsageHoursData {
   date: string;
@@ -23,9 +23,9 @@ interface AnalyticsTabsProps {
 export function AnalyticsTabs({ patientId,usageHoursData, analytics }: AnalyticsTabsProps) {
   const [selectedGraph, setSelectedGraph] = useState<'usageHours' | 'temperature' | 'cycles' | 'motorLock' | 'falls'>('usageHours');
   const [usageRange, setUsageRange] = useState<"week" | "month" | "six_months">("week");
-  const [usagePieData, setUsagePieData] = useState<
-  { name: string; value: number }[]
-  >([]);
+  // const [usagePieData, setUsagePieData] = useState<
+  // { name: string; value: number }[]
+  // >([]);
   const COLORS = ['#3b82f6', '#10b981'];
 
 
@@ -34,10 +34,10 @@ export function AnalyticsTabs({ patientId,usageHoursData, analytics }: Analytics
     fetch(`http://localhost:5000/patients/${patientId}/usage-distribution?range=${usageRange}`)
     .then((res) => res.json())
     .then((data) => {
-      setUsagePieData([
-        { name: "ON", value: data.onHours },
-        { name: "OFF", value: data.offHours },
-      ]);
+      // setUsagePieData([
+      //   { name: "ON", value: data.onHours },
+      //   { name: "OFF", value: data.offHours },
+      // ]);
     })
     .catch((err) => console.error("Usage pie error:", err));
   }, [patientId, usageRange]);
@@ -53,19 +53,20 @@ export function AnalyticsTabs({ patientId,usageHoursData, analytics }: Analytics
       });
     };
 
-  const filteredUsageHoursData = usageHoursData.filter((item) => {
-    const itemDate = new Date(item.date);
-    const today = new Date();
-
-    const diffDays =
-      (today.getTime() - itemDate.getTime()) / (1000 * 60 * 60 * 24);
-
-    if (usageRange === "week") return diffDays <= 7;
-    if (usageRange === "month") return diffDays <= 30;
-    if (usageRange === "six_months") return diffDays <= 180;
-
-    return true;
-  });
+  if (
+    (selectedGraph === 'usageHours' && (!usageHoursData || usageHoursData.length === 0)) ||
+    (selectedGraph === 'temperature' && analytics.tempData.length === 0) ||
+    (selectedGraph === 'cycles' && analytics.cycleData.length === 0) ||
+    (selectedGraph === 'motorLock' && analytics.motorLockData.length === 0) ||
+    (selectedGraph === 'falls' && analytics.fallsData.length === 0)
+  ) {
+    return (
+      <div className="bg-white rounded-xl shadow-md p-8 mb-6">
+        <h2 className="text-gray-900 mb-4">Device Analytics</h2>
+        <p className="text-gray-500">No data available for this patient.</p>
+      </div>
+    );
+  }
 
   return (
     <div className="bg-white rounded-xl shadow-md p-8 mb-6">
@@ -131,7 +132,7 @@ export function AnalyticsTabs({ patientId,usageHoursData, analytics }: Analytics
           <div>
             <h3 className="text-gray-800 mb-4">Grippy Usage Hours Over Time</h3>
             <ResponsiveContainer width="100%" height={400}>
-              <LineChart data={filteredUsageHoursData}>
+              <LineChart data={usageHoursData}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis 
                   dataKey="date" 
@@ -152,6 +153,11 @@ export function AnalyticsTabs({ patientId,usageHoursData, analytics }: Analytics
                   dot={{ r: 5 }}
                   activeDot={{ r: 7 }}
                 />
+                <Brush dataKey="date" height={30} stroke="#8884d8" travellerWidth={10}
+                tickFormatter={(date) => new Date(date).toLocaleDateString('en-US', {
+                  month: 'short',
+                  day: 'numeric',
+                })}/>
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -169,6 +175,11 @@ export function AnalyticsTabs({ patientId,usageHoursData, analytics }: Analytics
                 <Legend />
                 <Line type="monotone" dataKey="temp" stroke="#ef4444" strokeWidth={2} name="Device Temp (°C)" />
                 <Line type="monotone" dataKey="ambient" stroke="#3b82f6" strokeWidth={2} name="Ambient Temp (°C)" />
+                <Brush dataKey="time" height={30} stroke="#8884d8" travellerWidth={10}
+                tickFormatter={(date) => new Date(date).toLocaleDateString('en-US', {
+                  month: 'short',
+                  day: 'numeric',
+                })}/>
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -185,6 +196,11 @@ export function AnalyticsTabs({ patientId,usageHoursData, analytics }: Analytics
                 <Tooltip />
                 <Legend />
                 <Line type="monotone" dataKey="cycles" stroke="#10b981" strokeWidth={2} name="Cycles" />
+                <Brush dataKey="time" height={30} stroke="#8884d8" travellerWidth={10}
+                tickFormatter={(date) => new Date(date).toLocaleDateString('en-US', {
+                  month: 'short',
+                  day: 'numeric',
+                })}/>
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -201,6 +217,11 @@ export function AnalyticsTabs({ patientId,usageHoursData, analytics }: Analytics
                 <Tooltip />
                 <Legend />
                 <Line type="monotone" dataKey="locks" stroke="#f59e0b" strokeWidth={2} name="Motor Locks" />
+                <Brush dataKey="time" height={30} stroke="#8884d8" travellerWidth={10}
+                tickFormatter={(date) => new Date(date).toLocaleDateString('en-US', {
+                  month: 'short',
+                  day: 'numeric',
+                })}/>
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -217,6 +238,11 @@ export function AnalyticsTabs({ patientId,usageHoursData, analytics }: Analytics
                 <Tooltip />
                 <Legend />
                 <Line type="monotone" dataKey="falls" stroke="#dc2626" strokeWidth={2} name="Falls" />
+                <Brush dataKey="time" height={30} stroke="#8884d8" travellerWidth={10}
+                tickFormatter={(date) => new Date(date).toLocaleDateString('en-US', {
+                  month: 'short',
+                  day: 'numeric',
+                })}/>
               </LineChart>
             </ResponsiveContainer>
           </div>

@@ -19,9 +19,14 @@ export function PatientsTable({ patients }: PatientsTableProps) {
   const [selectPatient, setSelectPatient] = useState<Patient | null>(null);
 
   const getStageColor = (stage: number) => {
-    if (stage <= 2) return 'bg-red-100 text-red-800';
-    if (stage <= 4) return 'bg-yellow-100 text-yellow-800';
-    if (stage <= 6) return 'bg-blue-100 text-blue-800';
+    if (stage === 1) return 'bg-red-100 text-red-800';
+    if (stage === 2) return 'bg-orange-100 text-orange-800';
+    if (stage === 3) return 'bg-yellow-100 text-yellow-800';
+    if (stage === 4) return 'bg-lime-100 text-lime-800';
+    if (stage === 5) return 'bg-teal-100 text-teal-800';
+    if (stage === 6) return 'bg-blue-100 text-blue-800';
+    if (stage === 7) return 'bg-indigo-100 text-indigo-800';
+    if (stage === 8) return 'bg-purple-100 text-purple-800';
     return 'bg-green-100 text-green-800';
   };
 

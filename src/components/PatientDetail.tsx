@@ -13,23 +13,26 @@ interface PatientDetailProps {
   onLogout: () => void;
 }
 
-interface ServiceData {
-  lastServiceCall: string | null;
-  nextServiceCall: string | null;
-  daysWithoutIssues: number | null;
-  lastUsedLocation: string;
-}
+const calculateAverageUsage = (data: { hours: number }[]) => {
+  if(!data || data.length === 0) return null;
+  const total = data.reduce((sum, d) => sum + d.hours, 0);
+  return Math.round(total / data.length);
+};
 
-// const STAGE_OFFSETS = {
-//   enquire: 0,
-//   evaluation: 0,
-//   rehabilitation: 2,
-//   demo: 2,
-//   trialFit: 2,
-//   fitment: 2,
-//   oneMonthFollowUp: 30,
-//   threeMonthFollowUp: 90,
-// };
+const calculateMaxTemp = (data: { temp: number}[]) => {
+  if(!data || data.length === 0) return null;
+  return Math.max(...data.map(d => d.temp));
+};
+
+const calculateMinTemp = (data: { temp: number}[]) => {
+  if (!data || data.length === 0) return null;
+  return Math.min(...data.map(d => d.temp));
+};
+
+const calculateTotalCycles = (data: { cycles: number }[]) => {
+  if(!data || data.length === 0) return null;
+  return data.reduce((sum, d) => sum + d.cycles, 0);
+};
 
 type Stage = {
   completed: boolean;
@@ -51,15 +54,6 @@ export function PatientDetail({onLogout}: PatientDetailProps) {
   const [patient, setPatient] = useState<any>(null);
   const { id } = useParams();
   const navigate = useNavigate();
-  
-  // const calculateDaysWithoutIssues = (lastServiceDate: string | null) => {
-  //   if(!lastServiceDate) return null;
-
-  //   const last = new Date(lastServiceDate);
-  //   const today = new Date();
-  //   const diffTime = today.getTime() - last.getTime();
-  //   return Math.floor(diffTime / (1000*60*60*24));
-  // };
 
   const addDays = (date: Date, days: number) => {
   const d = new Date(date);
@@ -72,8 +66,6 @@ const addMonths = (date: Date, months: number) => {
   d.setMonth(d.getMonth() + months);
   return d;
 };
-
-const toISODate = (date: Date) => date.toISOString().split('T')[0];
 
   useEffect(() => {
     if(!id) return;
@@ -100,41 +92,6 @@ const toISODate = (date: Date) => date.toISOString().split('T')[0];
     const fitmentDate = addDays(trialFitDate, 1);
     const oneMonthFollowUpDate = addMonths(fitmentDate, 1);
     const threeMonthFollowUpDate = addMonths(oneMonthFollowUpDate, 3);
-
-    // const generatedProcessStages = {
-    //   enquire: {
-    //     completed: false,
-    //     date: null,
-    //   },
-    //   evaluation: {
-    //     completed: true,
-    //     date: toISODate(evaluationDate),
-    //   },
-    //   rehabilitation: {
-    //     completed: false,
-    //     date: toISODate(rehabilitationDate),
-    //   },
-    //   demo: {
-    //     completed: false,
-    //     date: toISODate(demoDate),
-    //   },
-    //   trialFit: {
-    //     completed: false,
-    //     date: toISODate(trialFitDate),
-    //   },
-    //   fitment: {
-    //     completed: false,
-    //     date: toISODate(fitmentDate),
-    //   },
-    //   oneMonthFollowUp: {
-    //     completed: false,
-    //     date: toISODate(oneMonthFollowUpDate),
-    //   },
-    //   threeMonthFollowUp: {
-    //     completed: false,
-    //     date: toISODate(threeMonthFollowUpDate),
-    //   },
-    // };
     
     const mappedPatient = {
       id: row.p_id.toString(),
@@ -164,13 +121,6 @@ const toISODate = (date: Date) => date.toISOString().split('T')[0];
         stages: {},
       },
 
-      // service: {
-      //   lastServiceCall: row.date_visited?.split("T")[0],
-      //   nextServiceCall: row.next_service_call?.split("T")[0] ?? null,
-      //   daysWithoutIssues: calculateDaysWithoutIssues(row.date_visited?.split("T")[0] ?? null),
-      //   lastUsedLocation: row.last_used_location ?? "—",
-      // },
-
         service: {
            lastServiceCall: null,
            nextServiceCall: null,
@@ -180,11 +130,7 @@ const toISODate = (date: Date) => date.toISOString().split('T')[0];
 
       grippyDevice: {
         grippyId: row.g_id,
-        usageHours: row.usage_hours ?? null,
-        maxTemp: row.max_temp ?? null,
-        minTemp: row.min_temp ?? null,
-        chargeCycle: row.charge_cycles ?? null,
-        numberOfCycles: row.number_of_cycles ?? null,
+        chargeCycle: row.charge_cycle ?? null,
         clinicVisited: true,
         dateVisit: row.date_visited ? row.date_visited.split("T")[0] : null,
         dateSent: row.date_sent ? row.date_sent.split("T")[0] : null,
@@ -201,22 +147,17 @@ const toISODate = (date: Date) => date.toISOString().split('T')[0];
       },
     };
 
-    setPatient(mappedPatient);
+    setPatient((prev: any) => ({
+      ...prev,
+      ...mappedPatient,
+      analytics: prev?.analytics ?? mappedPatient.analytics,
+      grippyDevice: {
+        ...mappedPatient.grippyDevice,
+        ...prev?.grippyDevice,
+      },
+    }));
 
-    const EMPTY_STAGE = { completed: false, date: null };
-
-    const DEFAULT_PROCESS_STAGES: Record<StageKey, Stage> = {
-      enquire: { completed: false, date: null, status: 'due' },
-      evaluation: { completed: false, date: null, status: 'due' },
-      rehabilitation: { completed: false, date: null, status: 'due' },
-      demo: { completed: false, date: null, status: 'due' },
-      trialFit: { completed: false, date: null, status: 'due' },
-      fitment: { completed: false, date: null, status: 'due' },
-      oneMonthFollowUp: { completed: false, date: null, status: 'due' },
-      threeMonthFollowUp: { completed: false, date: null, status: 'due' },
-    };
-
-    const calculateProcessStageDates = () => {
+  const calculateProcessStageDates = () => {
   const enquire = new Date();
 
   const evaluation = new Date(enquire);
@@ -339,6 +280,7 @@ const toISODate = (date: Date) => date.toISOString().split('T')[0];
     fetch(`${process.env.REACT_APP_API_URL}/patients/${id}/usage-graph`)
     .then(res => res.json())
     .then((usageData) => {
+      const avgUsage = calculateAverageUsage(usageData);
       setPatient((prev: any) => {
         if(!prev) return prev;
         return {
@@ -346,6 +288,7 @@ const toISODate = (date: Date) => date.toISOString().split('T')[0];
           grippyDevice: {
             ...prev.grippyDevice,
             usageHoursData: usageData,
+            usageHours: avgUsage,
           },
         };
       });
@@ -361,6 +304,8 @@ const toISODate = (date: Date) => date.toISOString().split('T')[0];
     fetch(`${process.env.REACT_APP_API_URL}/patients/${id}/temperature-graph`)
     .then(res => res.json())
     .then((tempData) => {
+      const maxTemp = calculateMaxTemp(tempData);
+      const minTemp = calculateMinTemp(tempData);
       setPatient((prev: any) => {
         if(!prev) return prev;
         return {
@@ -368,6 +313,11 @@ const toISODate = (date: Date) => date.toISOString().split('T')[0];
           analytics: {
             ...prev.analytics,
             tempData: tempData,
+          },
+          grippyDevice: {
+            ...prev.grippyDevice,
+            maxTemp,
+            minTemp,
           },
         };
       });
@@ -383,6 +333,7 @@ const toISODate = (date: Date) => date.toISOString().split('T')[0];
     fetch(`${process.env.REACT_APP_API_URL}/patients/${id}/cycles-graph`)
     .then(res => res.json())
     .then((cycleData) => {
+      const totalCycles = calculateTotalCycles(cycleData);
       setPatient((prev: any) => {
         if(!prev) return prev;
         return {
@@ -390,6 +341,10 @@ const toISODate = (date: Date) => date.toISOString().split('T')[0];
           analytics: {
             ...prev.analytics,
             cycleData: cycleData,
+          },
+          grippyDevice: {
+            ...prev.grippyDevice,
+            numberOfCycles: totalCycles,
           },
         };
       });
