@@ -1,4 +1,4 @@
-import { Check, X, Clock } from 'lucide-react';
+import { Check, Clock } from 'lucide-react';
 import { formatDate } from '../ui/utils';
 
 interface ProcessStage {

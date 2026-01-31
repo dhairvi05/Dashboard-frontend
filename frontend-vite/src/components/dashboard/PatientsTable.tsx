@@ -1,5 +1,4 @@
 import { useNavigate } from 'react-router-dom';
-import { useState } from 'react';
 
 interface Patient {
   id: string;
@@ -16,7 +15,6 @@ interface PatientsTableProps {
 
 export function PatientsTable({ patients }: PatientsTableProps) {
   const navigate = useNavigate();
-  const [selectPatient, setSelectPatient] = useState<Patient | null>(null);
 
   const getStageColor = (stage: number) => {
     if (stage === 1) return 'bg-red-100 text-red-800';

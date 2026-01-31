@@ -1,6 +1,6 @@
 import { LogOut } from 'lucide-react';
-import { useState } from 'react';
-import { LoginSignupModal } from '../LoginSignupModal';
+// import { useState } from 'react';
+// import { LoginSignupModal } from '../LoginSignupModal';
 
 interface HeaderProps {
   title: string;

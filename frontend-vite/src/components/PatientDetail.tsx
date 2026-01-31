@@ -55,17 +55,17 @@ export function PatientDetail({onLogout}: PatientDetailProps) {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const addDays = (date: Date, days: number) => {
-  const d = new Date(date);
-  d.setDate(d.getDate() + days);
-  return d;
-};
+//   const addDays = (date: Date, days: number) => {
+//   const d = new Date(date);
+//   d.setDate(d.getDate() + days);
+//   return d;
+// };
 
-const addMonths = (date: Date, months: number) => {
-  const d = new Date(date);
-  d.setMonth(d.getMonth() + months);
-  return d;
-};
+// const addMonths = (date: Date, months: number) => {
+//   const d = new Date(date);
+//   d.setMonth(d.getMonth() + months);
+//   return d;
+// };
 
   useEffect(() => {
     if(!id) return;
@@ -84,14 +84,14 @@ const addMonths = (date: Date, months: number) => {
 
     if (!row) return;
 
-    const today = new Date();
-    const evaluationDate = today;
-    const rehabilitationDate = addDays(evaluationDate, 1);
-    const demoDate = addDays(rehabilitationDate, 1);
-    const trialFitDate = addDays(demoDate, 1);
-    const fitmentDate = addDays(trialFitDate, 1);
-    const oneMonthFollowUpDate = addMonths(fitmentDate, 1);
-    const threeMonthFollowUpDate = addMonths(oneMonthFollowUpDate, 3);
+    // const today = new Date();
+    // const evaluationDate = today;
+    // const rehabilitationDate = addDays(evaluationDate, 1);
+    // const demoDate = addDays(rehabilitationDate, 1);
+    // const trialFitDate = addDays(demoDate, 1);
+    // const fitmentDate = addDays(trialFitDate, 1);
+    // const oneMonthFollowUpDate = addMonths(fitmentDate, 1);
+    // const threeMonthFollowUpDate = addMonths(oneMonthFollowUpDate, 3);
     
     const mappedPatient = {
       id: row.p_id.toString(),
@@ -421,10 +421,6 @@ const addMonths = (date: Date, months: number) => {
   if(!patient.processStages) {
     return null;
   }
-
-
-
-  const COLORS = ['#3b82f6', '#10b981'];
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-8">

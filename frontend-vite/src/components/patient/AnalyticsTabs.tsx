@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Brush, PieChart, Pie, Cell } from 'recharts';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Brush } from 'recharts';
 
 interface UsageHoursData {
   date: string;
@@ -22,23 +22,23 @@ interface AnalyticsTabsProps {
 
 export function AnalyticsTabs({ patientId,usageHoursData, analytics }: AnalyticsTabsProps) {
   const [selectedGraph, setSelectedGraph] = useState<'usageHours' | 'temperature' | 'cycles' | 'motorLock' | 'falls'>('usageHours');
-  const [usageRange, setUsageRange] = useState<"week" | "month" | "six_months">("week");
+  const [usageRange] = useState<"week" | "month" | "six_months">("week");
   // const [usagePieData, setUsagePieData] = useState<
   // { name: string; value: number }[]
   // >([]);
-  const COLORS = ['#3b82f6', '#10b981'];
+  // const COLORS = ['#3b82f6', '#10b981'];
 
 
   useEffect(() => {
     if(!patientId) return;
     fetch(`http://localhost:5000/patients/${patientId}/usage-distribution?range=${usageRange}`)
     .then((res) => res.json())
-    .then((data) => {
-      // setUsagePieData([
-      //   { name: "ON", value: data.onHours },
-      //   { name: "OFF", value: data.offHours },
-      // ]);
-    })
+    // .then((data) => {
+    //   setUsagePieData([
+    //     { name: "ON", value: data.onHours },
+    //     { name: "OFF", value: data.offHours },
+    //   ]);
+    // })
     .catch((err) => console.error("Usage pie error:", err));
   }, [patientId, usageRange]);
 

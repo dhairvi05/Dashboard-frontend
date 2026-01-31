@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { X, Mail, Lock, User, Phone } from 'lucide-react';
+import { X, Mail, Lock } from 'lucide-react';
 
 interface LoginSignupModalProps {
   isOpen: boolean;
@@ -8,7 +8,7 @@ interface LoginSignupModalProps {
   patientName: string;
 }
 
-export function LoginSignupModal({ isOpen, onClose, onSuccess, patientName }: LoginSignupModalProps) {
+export function LoginSignupModal({ isOpen, onClose, onSuccess }: LoginSignupModalProps) {
   // const [isLogin, setIsLogin] = useState(true);
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
