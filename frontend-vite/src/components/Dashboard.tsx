@@ -28,12 +28,15 @@ export function Dashboard({onLogout}: DashboardProps) {
       const stageData = await stageRes.json();
       const stageMap = new Map<number, number>();
       stageData.forEach((p: any) => {
-        stageMap.set(p.p.id, p.s_id);
+        if(p?.p_id && p?.s_id) {
+          stageMap.set(p.p_id, p.s_id);
+        }
       });
 
       // 2️⃣ Fetch old detailed data
       const res = await fetch(`${import.meta.env.VITE_API_URL}/clinicians-full${projParam}`);
-      const data = Array.isArray(await res.json()) ? await res.json() : [];
+      const rawData = await res.json();
+      const data = Array.isArray(rawData) ? rawData : [];
 
       // 3️⃣ KEEP your old mapping, change ONLY stage
       const mappedPatients = data.filter((row: any) => row && row.p_id).map((row: any) => ({
