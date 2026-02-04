@@ -29,18 +29,18 @@ export function AnalyticsTabs({ patientId,usageHoursData, analytics }: Analytics
   // const COLORS = ['#3b82f6', '#10b981'];
 
 
-  useEffect(() => {
-    if(!patientId) return;
-    fetch(`${import.meta.env.VITE_API_URL}/patients/${patientId}/usage-distribution?range=${usageRange}`)
-    .then((res) => res.json())
-    // .then((data) => {
-    //   setUsagePieData([
-    //     { name: "ON", value: data.onHours },
-    //     { name: "OFF", value: data.offHours },
-    //   ]);
-    // })
-    .catch((err) => console.error("Usage pie error:", err));
-  }, [patientId, usageRange]);
+  // useEffect(() => {
+  //   if(!patientId) return;
+  //   fetch(`${import.meta.env.VITE_API_URL}/patients/${patientId}/usage-distribution?range=${usageRange}`)
+  //   .then((res) => res.json())
+  //   .then((data) => {
+  //     setUsagePieData([
+  //       { name: "ON", value: data.onHours },
+  //       { name: "OFF", value: data.offHours },
+  //     ]);
+  //   })
+  //   .catch((err) => console.error("Usage pie error:", err));
+  // }, [patientId, usageRange]);
 
   const handleTabChange = (
     tab: 'usageHours' | 'temperature' | 'cycles' | 'motorLock' | 'falls'
@@ -53,25 +53,34 @@ export function AnalyticsTabs({ patientId,usageHoursData, analytics }: Analytics
       });
     };
 
-  if (
-    (selectedGraph === 'usageHours' && (!usageHoursData || usageHoursData.length === 0)) ||
-    (selectedGraph === 'temperature' && analytics.tempData.length === 0) ||
-    (selectedGraph === 'cycles' && analytics.cycleData.length === 0) ||
-    (selectedGraph === 'motorLock' && analytics.motorLockData.length === 0) ||
-    (selectedGraph === 'falls' && analytics.fallsData.length === 0)
-  ) {
-    return (
-      <div className="bg-white rounded-xl shadow-md p-8 mb-6">
-        <h2 className="text-gray-900 mb-4">Device Analytics</h2>
-        <p className="text-gray-500">No data available for this patient.</p>
-      </div>
-    );
-  }
+  // if (
+  //   (selectedGraph === 'usageHours' && (!usageHoursData || usageHoursData.length === 0)) ||
+  //   (selectedGraph === 'temperature' && analytics.tempData.length === 0) ||
+  //   (selectedGraph === 'cycles' && analytics.cycleData.length === 0) ||
+  //   (selectedGraph === 'motorLock' && analytics.motorLockData.length === 0) ||
+  //   (selectedGraph === 'falls' && analytics.fallsData.length === 0)
+  // ) {
+  //   return (
+  //     <div className="bg-white rounded-xl shadow-md p-8 mb-6">
+  //       <h2 className="text-gray-900 mb-4">Device Analytics</h2>
+  //       <p className="text-gray-500">No data available for this patient.</p>
+  //     </div>
+  //   );
+  // }
+
+  const hasData =
+  (selectedGraph === 'usageHours' && usageHoursData?.length > 0) ||
+  (selectedGraph === 'temperature' && analytics.tempData.length > 0) ||
+  (selectedGraph === 'cycles' && analytics.cycleData.length > 0) ||
+  (selectedGraph === 'motorLock' && analytics.motorLockData.length > 0) ||
+  (selectedGraph === 'falls' && analytics.fallsData.length > 0);
 
   return (
     <div className="bg-white rounded-xl shadow-md p-8 mb-6">
       <h2 className="text-gray-900 mb-6">Device Analytics</h2>
-      
+      {!hasData && (
+        <p className="text-gray-500">No data available for this patient.</p>
+      )}
       {/* Horizontal Tab Selection */}
       <div className="flex gap-2 mb-8 overflow-x-auto pb-2">
         <button id="tab-usagehours"

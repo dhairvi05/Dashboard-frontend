@@ -68,6 +68,10 @@ export function PatientDetail({onLogout}: PatientDetailProps) {
 // };
 
   useEffect(() => {
+    setPatient(null);
+  }, [id]);
+
+  useEffect(() => {
     if(!id) return;
     window.dataLayer.push({
       event: 'patient_open',
