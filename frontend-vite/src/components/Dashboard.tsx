@@ -28,7 +28,7 @@ export function Dashboard({onLogout}: DashboardProps) {
       const stageData = await stageRes.json();
       const stageMap = new Map<number, number>();
       stageData.forEach((p: any) => {
-        stageMap.set(p.id, p.stage);
+        stageMap.set(p.p.id, p.s_id);
       });
 
       // 2️⃣ Fetch old detailed data
