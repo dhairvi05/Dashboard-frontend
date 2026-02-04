@@ -33,17 +33,15 @@ export function Dashboard({onLogout}: DashboardProps) {
 
       // 2️⃣ Fetch old detailed data
       const res = await fetch(`${import.meta.env.VITE_API_URL}/clinicians-full${projParam}`);
-      const data = await res.json();
+      const data = Array.isArray(await res.json()) ? await res.json() : [];
 
       // 3️⃣ KEEP your old mapping, change ONLY stage
-      const mappedPatients = data.map((row: any) => ({
+      const mappedPatients = data.filter((row: any) => row && row.p_id).map((row: any) => ({
         id: row.p_id?.toString(),
         name: row.p_name,
         age: row.age,
         moneySpent: Number(row.money_spent) || 0,
         project: `Project ${row.project_id}`,
-
-        // ✅ THIS IS THE IMPORTANT LINE
         stage: stageMap.get(row.p_id) ?? row.s_id ?? 1,
 
         profilePic:
