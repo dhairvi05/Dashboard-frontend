@@ -31,7 +31,7 @@ export function AnalyticsTabs({ patientId,usageHoursData, analytics }: Analytics
 
   useEffect(() => {
     if(!patientId) return;
-    fetch(`http://localhost:5000/patients/${patientId}/usage-distribution?range=${usageRange}`)
+    fetch(`${import.meta.env.VITE_API_URL}/patients/${patientId}/usage-distribution?range=${usageRange}`)
     .then((res) => res.json())
     // .then((data) => {
     //   setUsagePieData([
