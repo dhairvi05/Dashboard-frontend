@@ -53,20 +53,9 @@ type StageKey =
 
 export function PatientDetail({onLogout}: PatientDetailProps) {
   const [patient, setPatient] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
   const { id } = useParams();
   const navigate = useNavigate();
-
-//   const addDays = (date: Date, days: number) => {
-//   const d = new Date(date);
-//   d.setDate(d.getDate() + days);
-//   return d;
-// };
-
-// const addMonths = (date: Date, months: number) => {
-//   const d = new Date(date);
-//   d.setMonth(d.getMonth() + months);
-//   return d;
-// };
 
   useEffect(() => {
     setPatient(null);
@@ -82,21 +71,14 @@ export function PatientDetail({onLogout}: PatientDetailProps) {
 
   //clinician full data fetch
   useEffect(() => {
+    if(!id) return;
+    setLoading(true);
   fetch(`${import.meta.env.VITE_API_URL}/clinicians-full`)
   .then(res => res.json())
   .then(data => {
     const row = data.find((p: any) => p.p_id.toString() === id);
 
     if (!row) return;
-
-    // const today = new Date();
-    // const evaluationDate = today;
-    // const rehabilitationDate = addDays(evaluationDate, 1);
-    // const demoDate = addDays(rehabilitationDate, 1);
-    // const trialFitDate = addDays(demoDate, 1);
-    // const fitmentDate = addDays(trialFitDate, 1);
-    // const oneMonthFollowUpDate = addMonths(fitmentDate, 1);
-    // const threeMonthFollowUpDate = addMonths(oneMonthFollowUpDate, 3);
     
     const mappedPatient = {
       id: row.p_id.toString(),
@@ -252,6 +234,12 @@ export function PatientDetail({onLogout}: PatientDetailProps) {
     ...prev,
     processStages: calculatedStages,
   }));
+})
+.catch(err => {
+  console.error("Process stages fetch error:", err);
+})
+.finally(() => {
+    setLoading(false);
 });
   });
 }, [id]);
@@ -406,6 +394,14 @@ export function PatientDetail({onLogout}: PatientDetailProps) {
       console.error("Falls graph fetch error:", err);
     });
 }, [id]);
+
+if (loading) {
+  return (
+    <div className="h-screen bg-white flex items-center justify-center">
+      Loading patient…
+    </div>
+  );
+}
 
   if (!patient) {
     return (
