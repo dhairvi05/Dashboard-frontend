@@ -24,7 +24,7 @@ export function Dashboard({onLogout}: DashboardProps) {
   const loadDashboardData = async () => {
     try {
       setLoading(true);
-      await new Promise(res => setTimeout(res, 2000));
+      await new Promise(res => setTimeout(res, 8000));
       const projParam = selectedProject === 'all' ? '' : `?projectId=${selectedProject}`;
       // 1️⃣ Fetch stages
       const stageRes = await fetch(`${import.meta.env.VITE_API_URL}/patients${projParam}`);
