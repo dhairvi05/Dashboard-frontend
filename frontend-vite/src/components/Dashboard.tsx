@@ -111,8 +111,9 @@ export function Dashboard({onLogout}: DashboardProps) {
 
 if (loading) {
   return (
-    <div className="h-screen flex items-center justify-center">
-      Loading dashboard…
+    <div className="h-screen w-screen bg-white flex items-center justify-center">
+      <p className="text-gray-700 text-lg">Loading dashboard…</p>
+      {/* <div className="animate-spin h-8 w-8 border-4 border-gray-300 border-t-gray-800 rounded-full" /> */}
     </div>
   );
 }
