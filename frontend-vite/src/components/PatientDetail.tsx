@@ -12,6 +12,7 @@ import { Header } from './shared/Header';
 interface PatientDetailProps {
   onLogout: () => void;
 }
+// const abortRef = useRef<AbortController | null>(null);
 
 const calculateAverageUsage = (data: { hours: number }[]) => {
   if(!data || data.length === 0) return null;

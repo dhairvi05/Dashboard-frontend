@@ -15,6 +15,7 @@ export function Dashboard({onLogout}: DashboardProps) {
   // const navigate = useNavigate();
   const [patientList, setPatientList] = useState<any[]>([]);
   const [selectedProject, setSelectedProject] = useState<string>('all');
+  const [loading, setLoading] = useState(true);
   const filteredPatients = patientList;
   const totalSpent = filteredPatients.reduce((sum, p) => sum + (p.moneySpent ?? 0), 0);
   const totalUsers = filteredPatients.length;
@@ -22,6 +23,7 @@ export function Dashboard({onLogout}: DashboardProps) {
   useEffect(() => {
   const loadDashboardData = async () => {
     try {
+      setLoading(true);
       const projParam = selectedProject === 'all' ? '' : `?projectId=${selectedProject}`;
       // 1️⃣ Fetch stages
       const stageRes = await fetch(`${import.meta.env.VITE_API_URL}/patients${projParam}`);
@@ -30,7 +32,7 @@ export function Dashboard({onLogout}: DashboardProps) {
       stageData.forEach((p: any) => {
         if(p?.p_id && p?.s_id) {
           stageMap.set(p.p_id, p.s_id);
-        }
+        } 
       });
 
       // 2️⃣ Fetch old detailed data
@@ -98,11 +100,21 @@ export function Dashboard({onLogout}: DashboardProps) {
       setPatientList(mappedPatients);
     } catch (err) {
       console.error("API Error:", err);
+    } finally {
+      setLoading(false);
     }
   };
 
   loadDashboardData();
 }, [selectedProject]);
+
+if (loading) {
+  return (
+    <div className="h-screen flex items-center justify-center">
+      Loading dashboard…
+    </div>
+  );
+}
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-8">
