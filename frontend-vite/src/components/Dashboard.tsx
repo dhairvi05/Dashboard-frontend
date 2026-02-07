@@ -119,18 +119,29 @@ if (loading) {
 }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-8">
-      <div className="max-w-7xl mx-auto">
-        <Header 
+    <div className="relative min-h-screen">
+      <div className={`min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-8 transition-all duration-300 ${
+    loading ? 'blur-sm pointer-events-none select-none' : ''}`}>
+        <div className="max-w-7xl mx-auto">
+          <Header 
           title="Patient Financial Overview" 
           subtitle="Tracking service investment and patient progress"
           onLogout={onLogout}
-        />
+          />
 
-        <StatsCards totalSpent={totalSpent} totalUsers={totalUsers} selectedProject={selectedProject} onProjectChange={setSelectedProject}/>
-        <UtilizationChart patients={filteredPatients} />
-        <PatientsTable patients={filteredPatients} />
+          <StatsCards totalSpent={totalSpent} totalUsers={totalUsers} selectedProject={selectedProject} onProjectChange={setSelectedProject}/>
+          <UtilizationChart patients={filteredPatients} />
+          <PatientsTable patients={filteredPatients} />
+        </div>
       </div>
+      {loading && (
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-white/60 backdrop-blur-sm">
+          <div className="flex flex-col items-center gap-3">
+            <div className="h-10 w-10 animate-spin rounded-full border-4 border-gray-300 border-t-gray-800" />
+            <p className="text-gray-800 text-lg font-medium">Loading dashboard…</p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
