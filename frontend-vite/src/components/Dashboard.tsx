@@ -24,13 +24,13 @@ export function Dashboard({onLogout}: DashboardProps) {
   const loadDashboardData = async () => {
     try {
       setLoading(true);
-      await new Promise(res => setTimeout(res, 5000));
+      await new Promise(res => setTimeout(res, 3000));
       const projParam = selectedProject === 'all' ? '' : `?projectId=${selectedProject}`;
       // 1️⃣ Fetch stages
       const stageRes = await fetch(`${import.meta.env.VITE_API_URL}/patients${projParam}`);
       const stageData = await stageRes.json();
       const stageMap = new Map<number, number>();
-      stageData.forEach((p: any) => {
+      stageData.forEach((p: any) => { 
         if(p?.p_id && p?.s_id) {
           stageMap.set(p.p_id, p.s_id);
         } 
