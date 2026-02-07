@@ -1,5 +1,5 @@
 import { HashRouter as Router, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Dashboard } from './components/Dashboard';
 import { PatientDetail } from './components/PatientDetail';
 import { LoginSignupModal } from './components/LoginSignupModal';
@@ -21,7 +21,22 @@ function TrackedRoutes({isLoggedIn, onLogout}: {isLoggedIn: boolean, onLogout: (
 
 function AppContent() {
   const [isLoggedIn, setIsLoggedIn] = useState(() => localStorage.getItem('isLoggedIn') === 'true');
+  const [authChecked, setAuthChecked] = useState(false);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const loggedIn = localStorage.getItem('isLoggedIn') === 'true';
+    setIsLoggedIn(loggedIn); 
+    setAuthChecked(true);
+  }, []);
+
+  if(!authChecked) {
+    return (
+      <div className="h-screen w-screen flex items-center justify-center bg-white">
+        <p>Loading...</p>
+      </div>
+    )
+  }
 
   const handleLoginSuccess = () => {
     localStorage.setItem('isLoggedIn', 'true');
