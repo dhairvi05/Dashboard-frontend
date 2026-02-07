@@ -54,6 +54,7 @@ type StageKey =
 export function PatientDetail({onLogout}: PatientDetailProps) {
   const [patient, setPatient] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [graphsLoading, setGraphsLoading] = useState(0);
   const { id } = useParams();
   const navigate = useNavigate();
 
@@ -270,6 +271,7 @@ export function PatientDetail({onLogout}: PatientDetailProps) {
   // usage graph fetch
   useEffect(() => {
     if(!id) return;
+    setGraphsLoading(prev => prev + 1);
     fetch(`${import.meta.env.VITE_API_URL}/patients/${id}/usage-graph`)
     .then(res => res.json())
     .then((usageData) => {
@@ -286,14 +288,16 @@ export function PatientDetail({onLogout}: PatientDetailProps) {
         };
       });
     })
-    .catch (err => {
-      console.error("Usage Hours fetch error:", err);
+    .catch(console.error)
+    .finally(() => {
+      setGraphsLoading(prev => prev - 1);
     });
   }, [id]);
 
   // temperature graph fetch
   useEffect(() => {
     if(!id) return;
+    setGraphsLoading(prev => prev + 1);
     fetch(`${import.meta.env.VITE_API_URL}/patients/${id}/temperature-graph`)
     .then(res => res.json())
     .then((tempData) => {
@@ -315,14 +319,16 @@ export function PatientDetail({onLogout}: PatientDetailProps) {
         };
       });
     })
-    .catch(err => {
-      console.error("Temperature graph fetch error:", err);
+    .catch(console.error)
+    .finally(() => {
+      setGraphsLoading(prev => prev - 1);
     });
   }, [id]);
 
   // cycles graph fetch
   useEffect(() =>{
     if(!id) return;
+    setGraphsLoading(prev => prev + 1);
     fetch(`${import.meta.env.VITE_API_URL}/patients/${id}/cycles-graph`)
     .then(res => res.json())
     .then((cycleData) => {
@@ -342,15 +348,16 @@ export function PatientDetail({onLogout}: PatientDetailProps) {
         };
       });
     })
-    .catch(err => {
-      console.error("Cycles graph fetch error:", err);
+    .catch(console.error)
+    .finally(() => {
+      setGraphsLoading(prev => prev - 1);
     });
   }, [id]);
 
   // motor lock graph fetch
   useEffect(() => {
   if (!id) return;
-
+  setGraphsLoading(prev => prev + 1);
   fetch(`${import.meta.env.VITE_API_URL}/patients/${id}/motor-lock-graph`)
     .then(res => res.json())
     .then((motorLockData) => {
@@ -366,15 +373,16 @@ export function PatientDetail({onLogout}: PatientDetailProps) {
         };
       });
     })
-    .catch(err => {
-      console.error("Motor lock graph fetch error:", err);
+    .catch(console.error)
+    .finally(() => {
+      setGraphsLoading(prev => prev - 1);
     });
 }, [id]);
 
 // falls graph fetch
   useEffect(() => {
   if (!id) return;
-
+  setGraphsLoading(prev => prev + 1);
   fetch(`${import.meta.env.VITE_API_URL}/patients/${id}/falls-graph`)
     .then(res => res.json())
     .then((fallsData) => {
@@ -390,12 +398,13 @@ export function PatientDetail({onLogout}: PatientDetailProps) {
         };
       });
     })
-    .catch(err => {
-      console.error("Falls graph fetch error:", err);
+    .catch(console.error)
+    .finally(() => {
+      setGraphsLoading(prev => prev - 1);
     });
 }, [id]);
 
-if (loading) {
+if (loading || graphsLoading > 0) {
   return (
     <div className="h-screen bg-white flex items-center justify-center">
       Loading patient…
