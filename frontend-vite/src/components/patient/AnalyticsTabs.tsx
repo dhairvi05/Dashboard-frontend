@@ -46,7 +46,7 @@ export function AnalyticsTabs({ patientId,usageHoursData, analytics }: Analytics
     tab: 'usageHours' | 'temperature' | 'cycles' | 'motorLock' | 'falls'
     ) => {
       setSelectedGraph(tab);
-      window.dataLayer.push({
+      window.dataLayer?.push?.({
         event: 'analytics_tab_switch',
         tab_name: tab,
         patient_id: patientId ?? 'unknown',

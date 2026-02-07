@@ -22,7 +22,7 @@ export function LoginSignupModal({ isOpen, onClose, onSuccess }: LoginSignupModa
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
     // Here you would normally validate credentials
-    window.dataLayer.push({
+    window.dataLayer?.push?.({
       event: 'login_success',
     });
     onSuccess();

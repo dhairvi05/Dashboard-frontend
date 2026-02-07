@@ -11,7 +11,7 @@ interface HeaderProps {
 export function Header({ title, subtitle, onLogout }: HeaderProps) {
 
   const handleLogout = () => {
-    window.dataLayer.push({ event: 'logout' });
+    window.dataLayer?.push?.({ event: 'logout' });
     setTimeout(() => {
       onLogout();
     }, 800);

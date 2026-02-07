@@ -6,7 +6,7 @@ export const usePageTracking = () => {
 
   useEffect(() => {
     if (location.pathname === "/" && typeof window !== 'undefined' && Array.isArray((window as any).dataLayer)) {
-      (window as any).dataLayer.push({
+      (window as any).dataLayer?.push?.({
         event: 'dashboard_view',
       });
     }
