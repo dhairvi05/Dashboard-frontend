@@ -11,9 +11,10 @@ function TrackedRoutes({isLoggedIn, onLogout}: {isLoggedIn: boolean, onLogout: (
 
   return (
     <Routes>
-      <Route path="/" element={isLoggedIn ? <Dashboard onLogout={onLogout} /> : <Navigate to="/login" />} />
+      <Route index element={isLoggedIn ? <Dashboard onLogout={onLogout} /> : <Navigate to="/login" />} />
       <Route path="/patient/:id" element={isLoggedIn ? <PatientDetail onLogout={onLogout} /> : <Navigate to="/login" />} />
       <Route path='/login' element={null} />
+      <Route path='*' element={<Navigate to="/" replace/>} />
     </Routes>
   );
 }
