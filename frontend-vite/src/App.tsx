@@ -1,4 +1,4 @@
-import { HashRouter as Router, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { Dashboard } from './components/Dashboard';
 import { PatientDetail } from './components/PatientDetail';
@@ -11,10 +11,9 @@ function TrackedRoutes({isLoggedIn, onLogout}: {isLoggedIn: boolean, onLogout: (
 
   return (
     <Routes>
-      <Route index element={isLoggedIn ? <Dashboard onLogout={onLogout} /> : <Navigate to="/login" />} />
+      <Route path='/' element={isLoggedIn ? <Dashboard onLogout={onLogout} /> : <Navigate to="/login" />} />
       <Route path="/patient/:id" element={isLoggedIn ? <PatientDetail onLogout={onLogout} /> : <Navigate to="/login" />} />
       <Route path='/login' element={null} />
-      <Route path='*' element={<Navigate to="/" replace/>} />
     </Routes>
   );
 }
