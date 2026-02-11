@@ -33,8 +33,8 @@ export function Dashboard({onLogout}: DashboardProps) {
       const stageData = await stageRes.json();
       const stageMap = new Map<number, number>();
       stageData.forEach((p: any) => { 
-        if(p?.p_id && p?.s_id) {
-          stageMap.set(p.p_id, p.s_id);
+        if(p?.id && p?.stage) {
+          stageMap.set(Number(p.id), Number(p.stage));
         } 
       });
 
