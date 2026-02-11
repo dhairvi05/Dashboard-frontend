@@ -148,6 +148,7 @@ export function HamburgerMenu({ onLogout }: HamburgerMenuProps) {
             </div>
           )}
         </div>
+        <button onClick={onLogout}>Log Out</button>
       </div>
     </>
   );
