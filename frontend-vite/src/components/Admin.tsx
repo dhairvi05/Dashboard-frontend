@@ -6,6 +6,7 @@ import { Header } from './shared/Header';
 interface Patient {
   id: string;
   name: string;
+  age: number,
   moneySpent: number;
   stage: number;
   project: string;
@@ -33,6 +34,7 @@ export function Admin({ onLogout }: { onLogout: () => void }) {
             setPatients(Array.isArray(data) ? data.map((p: any) => ({
               id: p.id?.toString(),
               name: p.name,
+              age: Number(p.age),
               moneySpent: Number(p.moneySpent) || 0,
               stage: p.stage ?? 1,
               project: p.project ?? "—",
@@ -51,6 +53,7 @@ export function Admin({ onLogout }: { onLogout: () => void }) {
     const patient: Patient = {
       id: Date.now().toString(),
       name: newPatient.name,
+      age: parseInt(newPatient.age),
       moneySpent: parseInt(newPatient.moneySpent),
       stage: parseInt(newPatient.stage),
       project: newPatient.project,
@@ -73,11 +76,27 @@ export function Admin({ onLogout }: { onLogout: () => void }) {
   };
 
   const getStageColor = (stage: number) => {
-    if (stage >= 1 && stage <= 2) return 'bg-red-100 text-red-700';
-    if (stage >= 3 && stage <= 5) return 'bg-yellow-100 text-yellow-700';
-    if (stage >= 6 && stage <= 7) return 'bg-green-100 text-green-700';
-    return 'bg-gray-100 text-gray-700';
+    if (stage === 1) return 'bg-red-100 text-red-800';
+    if (stage === 2) return 'bg-orange-100 text-orange-800';
+    if (stage === 3) return 'bg-yellow-100 text-yellow-800';
+    if (stage === 4) return 'bg-lime-100 text-lime-800';
+    if (stage === 5) return 'bg-teal-100 text-teal-800';
+    if (stage === 6) return 'bg-blue-100 text-blue-800';
+    if (stage === 7) return 'bg-indigo-100 text-indigo-800';
+    if (stage === 8) return 'bg-purple-100 text-purple-800';
+    return 'bg-green-100 text-green-800';
   };
+
+  const STAGE_LABELS = [
+  'Enquire',
+  'Evaluation',
+  'Rehabilitation',
+  'Demo',
+  'Trial Fit',
+  'Fitment',
+  '1-Month Follow Up',
+  '3-Month Follow Up',
+];
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -221,8 +240,8 @@ export function Admin({ onLogout }: { onLogout: () => void }) {
                     <td className="px-6 py-4 text-sm font-medium text-gray-900">{patient.name}</td>
                     <td className="px-6 py-4 text-sm text-gray-900">₹{patient.moneySpent.toLocaleString()}</td>
                     <td className="px-6 py-4">
-                      <span className={`inline-flex items-center justify-center w-8 h-8 rounded-full text-sm font-semibold ${getStageColor(patient.stage)}`}>
-                        {patient.stage}
+                      <span className={`px-3 py-1 rounded-full ${getStageColor(patient.stage)}`}>
+                        {STAGE_LABELS[patient.stage - 1] ?? 'Unknown Stage'}
                       </span>
                     </td>
                     <td className="px-6 py-4 text-sm text-gray-600">{patient.project}</td>
