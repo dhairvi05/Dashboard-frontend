@@ -47,22 +47,42 @@ export function Admin({ onLogout }: { onLogout: () => void }) {
     fetchAdminPatients();
   }, []);
 
-  const handleAddPatient = (e: React.FormEvent) => {
+  const handleAddPatient = async (e: React.FormEvent) => {
     e.preventDefault();
-    const patient: Patient = {
-      id: Date.now().toString(),
-      name: newPatient.name,
-      moneySpent: parseInt(newPatient.moneySpent),
-      stage: parseInt(newPatient.stage),
-      project: newPatient.project,
-    };
-
-    const updatedPatients = [...patients, patient];
-    setPatients(updatedPatients);
-    localStorage.setItem('adminPatients', JSON.stringify(updatedPatients));
-
-    setNewPatient({ name: '', age: '', moneySpent: '', stage: '', project: '' });
-    setShowAddForm(false);
+    try {
+      const res = await fetch(`${import.meta.env.VITE_API_URL}/patients`, {
+        method: 'POST',
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: newPatient.name,
+          moneySpent: Number(newPatient.moneySpent),
+          stage: Number(newPatient.stage),
+          projectId: newPatient.project,
+        }),
+      });
+      if(!res.ok) {
+        throw new Error("Failed to add patient");
+      }
+      const refreshed = await fetch(`${import.meta.env.VITE_API_URL}/patients`);
+      const data = await refreshed.json();
+      setPatients(
+        Array.isArray(data) ? data.map((p: any) => ({
+          id: p.id?.toString(),
+          name: p.name,
+          moneySpent: Number(p.moneySpent) || 0,
+          stage: p.stage ?? 1,
+          project: p.project ?? "—",
+        }))
+        : []
+      );
+      setShowAddForm(false);
+      setNewPatient({ name: '', age: '', moneySpent: '', stage: '', project: '' });
+    } catch (err) {
+      console.error("Error adding patient:", err);
+      alert("Failed to add patient. Please try again.");
+    }
   };
 
   const handleDeletePatient = (id: string) => {
