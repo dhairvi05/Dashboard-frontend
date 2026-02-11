@@ -239,6 +239,7 @@ export function Admin({ onLogout }: { onLogout: () => void }) {
                   <tr key={patient.id} className="hover:bg-gray-50 transition-colors">
                     <td className="px-6 py-4 text-sm text-gray-900">{patient.id}</td>
                     <td className="px-6 py-4 text-sm font-medium text-gray-900">{patient.name}</td>
+                    <td className='px-6 py-4 text-sm text-gray-900'>{patient.age}</td>
                     <td className="px-6 py-4 text-sm text-gray-900">₹{patient.moneySpent.toLocaleString()}</td>
                     <td className="px-6 py-4">
                       <span className={`px-3 py-1 rounded-full ${getStageColor(patient.stage)}`}>
