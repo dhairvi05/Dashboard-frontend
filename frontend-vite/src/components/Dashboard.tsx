@@ -122,7 +122,7 @@ if (loading) {
 
   return (
     <div className="relative min-h-screen">
-      <HamburgerMenu onLogout={onLogout} />
+      <HamburgerMenu />
       <div className={`min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-8 transition-all duration-300 ${
     loading ? 'blur-sm pointer-events-none select-none' : ''}`}>
         <div className="max-w-7xl mx-auto">

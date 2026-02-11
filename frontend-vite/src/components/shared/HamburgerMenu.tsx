@@ -2,11 +2,7 @@ import { useState } from 'react';
 import { Menu, X, User, Shield } from 'lucide-react';
 import { useNavigate } from 'react-router';
 
-interface HamburgerMenuProps {
-  onLogout: () => void;
-}
-
-export function HamburgerMenu({ onLogout }: HamburgerMenuProps) {
+export function HamburgerMenu() {
   const [isOpen, setIsOpen] = useState(false);
   const [showUidPrompt, setShowUidPrompt] = useState(false);
   const [uid, setUid] = useState('');
@@ -148,7 +144,6 @@ export function HamburgerMenu({ onLogout }: HamburgerMenuProps) {
             </div>
           )}
         </div>
-        <button onClick={onLogout}>Log Out</button>
       </div>
     </>
   );
