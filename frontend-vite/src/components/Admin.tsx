@@ -6,7 +6,6 @@ import { Header } from './shared/Header';
 interface Patient {
   id: string;
   name: string;
-  age: number,
   moneySpent: number;
   stage: number;
   project: string;
@@ -53,7 +52,6 @@ export function Admin({ onLogout }: { onLogout: () => void }) {
     const patient: Patient = {
       id: Date.now().toString(),
       name: newPatient.name,
-      age: parseInt(newPatient.age),
       moneySpent: parseInt(newPatient.moneySpent),
       stage: parseInt(newPatient.stage),
       project: newPatient.project,
@@ -228,7 +226,6 @@ export function Admin({ onLogout }: { onLogout: () => void }) {
                 <tr>
                   <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">ID</th>
                   <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Name</th>
-                  <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Age</th>
                   <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Money Spent</th>
                   <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Stage</th>
                   <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Project</th>
@@ -239,7 +236,6 @@ export function Admin({ onLogout }: { onLogout: () => void }) {
                   <tr key={patient.id} className="hover:bg-gray-50 transition-colors">
                     <td className="px-6 py-4 text-sm text-gray-900">{patient.id}</td>
                     <td className="px-6 py-4 text-sm font-medium text-gray-900">{patient.name}</td>
-                    <td className='px-6 py-4 text-sm text-gray-900'>{patient.age}</td>
                     <td className="px-6 py-4 text-sm text-gray-900">₹{patient.moneySpent.toLocaleString()}</td>
                     <td className="px-6 py-4">
                       <span className={`px-3 py-1 rounded-full ${getStageColor(patient.stage)}`}>
