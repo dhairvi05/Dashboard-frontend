@@ -5,6 +5,7 @@ import { PatientDetail } from './components/PatientDetail';
 import { LoginSignupModal } from './components/LoginSignupModal';
 import './styles/global.css';
 import { usePageTracking } from './usePageTracking';
+import { Admin } from './components/Admin';
 
 function TrackedRoutes({isLoggedIn, onLogout}: {isLoggedIn: boolean, onLogout: () => void}) {
   usePageTracking();
@@ -14,6 +15,7 @@ function TrackedRoutes({isLoggedIn, onLogout}: {isLoggedIn: boolean, onLogout: (
       <Route path='/' element={isLoggedIn ? <Dashboard onLogout={onLogout} /> : <Navigate to="/login" />} />
       <Route path="/patient/:id" element={isLoggedIn ? <PatientDetail onLogout={onLogout} /> : <Navigate to="/login" />} />
       <Route path='/login' element={null} />
+      <Route path='/admin' element={isLoggedIn ? <Admin onLogout={onLogout} /> : <Navigate to="/login" />} />
     </Routes>
   );
 }

@@ -5,6 +5,7 @@ import { StatsCards } from './dashboard/StatsCards';
 import { UtilizationChart } from './dashboard/UtilizationChart';
 import { PatientsTable } from './dashboard/PatientsTable';
 import { Header } from '../components/shared/Header';
+import { HamburgerMenu } from '../components/shared/HamburgerMenu';
 import '../styles/global.css';
 
 interface DashboardProps {
@@ -121,14 +122,13 @@ if (loading) {
 
   return (
     <div className="relative min-h-screen">
+      <HamburgerMenu onLogout={onLogout} />
       <div className={`min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-8 transition-all duration-300 ${
     loading ? 'blur-sm pointer-events-none select-none' : ''}`}>
         <div className="max-w-7xl mx-auto">
-          <Header 
-          title="Patient Financial Overview" 
-          subtitle="Tracking service investment and patient progress"
-          onLogout={onLogout}
-          />
+          <div className="text-[20px]">
+            <Header title="Patient Financial Overview" subtitle="Tracking service investment and patient progress" onLogout={onLogout} />
+          </div>
 
           <StatsCards totalSpent={totalSpent} totalUsers={totalUsers} selectedProject={selectedProject} onProjectChange={setSelectedProject}/>
           <UtilizationChart patients={filteredPatients} />
