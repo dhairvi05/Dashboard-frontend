@@ -50,7 +50,8 @@ export function Dashboard({onLogout}: DashboardProps) {
         age: row.age,
         moneySpent: Number(row.money_spent) || 0,
         project: `Project ${row.project_id}`,
-        stage: stageMap.get(row.p_id) ?? row.s_id ?? 1,
+        // stage: stageMap.get(row.p_id) ?? row.s_id ?? 1,
+        stage: Number(row.s_id) || 1,
 
         profilePic:
           "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=400",
