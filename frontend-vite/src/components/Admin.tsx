@@ -86,7 +86,7 @@ export function Admin({ onLogout }: { onLogout: () => void }) {
       const data = await refreshed.json();
       setPatients(Array.isArray(data) ? data.map(mapPatient) : []);
       setShowAddForm(false);
-      setNewPatient({ name: '', age: '', email: '', phone: '', date_issued: '', moneySpent: '', stage: '', project: '' });
+      setNewPatient({ name: '', age: '', email: '', phone: '', date_issued: '',  moneySpent: '', stage: '', project: '' });
     } catch (err) {
       console.error("Error adding patient:", err);
       alert("Failed to add patient. Please try again.");
@@ -209,13 +209,14 @@ export function Admin({ onLogout }: { onLogout: () => void }) {
                     Phone Number *
                   </label>
                   <input
-                    type="number"
+                    type="tel"
                     value={newPatient.phone}
                     onChange={(e) => setNewPatient({ ...newPatient, phone: e.target.value })}
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                     required
                   />
                 </div>
+
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
                     Date Issued *
