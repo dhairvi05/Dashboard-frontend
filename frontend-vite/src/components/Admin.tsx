@@ -6,6 +6,10 @@ import { Header } from './shared/Header';
 interface Patient {
   id: string;
   name: string;
+  age: number;
+  email: string;
+  phone: number;
+  date_issued: Date;
   moneySpent: number;
   stage: number;
   project: string;
@@ -18,6 +22,9 @@ export function Admin({ onLogout }: { onLogout: () => void }) {
   const [newPatient, setNewPatient] = useState({
     name: '',
     age: '',
+    email: '',
+    phone: '',
+    date_issued: '',
     moneySpent: '',
     stage: '',
     project: '',
@@ -26,6 +33,10 @@ export function Admin({ onLogout }: { onLogout: () => void }) {
   const mapPatient = (p: any) => ({
   id: p.id?.toString(),
   name: p.name,
+  age: Number(p.age) || 0,
+  email: p.email,
+  phone: Number(p.phone) || 0,
+  date_issued: p.date_issued ? new Date(p.date_issued) : new Date(),
   moneySpent: Number(p.moneySpent) || 0,
   stage: p.stage ?? 1,
   project:
@@ -59,6 +70,10 @@ export function Admin({ onLogout }: { onLogout: () => void }) {
         },
         body: JSON.stringify({
           name: newPatient.name,
+          age: Number(newPatient.age),
+          email: newPatient.email,
+          phone: Number(newPatient.phone),
+          date_issued: newPatient.date_issued,                                                                                          
           moneySpent: Number(newPatient.moneySpent),
           stage: Number(newPatient.stage),
           projectId: Number(newPatient.project),
@@ -71,7 +86,7 @@ export function Admin({ onLogout }: { onLogout: () => void }) {
       const data = await refreshed.json();
       setPatients(Array.isArray(data) ? data.map(mapPatient) : []);
       setShowAddForm(false);
-      setNewPatient({ name: '', age: '', moneySpent: '', stage: '', project: '' });
+      setNewPatient({ name: '', age: '', email: '', phone: '', date_issued: '', moneySpent: '', stage: '', project: '' });
     } catch (err) {
       console.error("Error adding patient:", err);
       alert("Failed to add patient. Please try again.");
@@ -179,6 +194,42 @@ export function Admin({ onLogout }: { onLogout: () => void }) {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Email *
+                  </label>
+                  <input
+                    type="email"
+                    value={newPatient.email}
+                    onChange={(e) => setNewPatient({ ...newPatient, email: e.target.value })}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Phone Number *
+                  </label>
+                  <input
+                    type="number"
+                    value={newPatient.phone}
+                    onChange={(e) => setNewPatient({ ...newPatient, phone: e.target.value })}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Date Issued *
+                  </label>
+                  <input
+                    type="date"
+                    value={newPatient.date_issued}
+                    onChange={(e) => setNewPatient({ ...newPatient, date_issued: e.target.value })}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
                     Money Spent (₹) *
                   </label>
                   <input
@@ -227,7 +278,7 @@ export function Admin({ onLogout }: { onLogout: () => void }) {
                     type="button"
                     onClick={() => {
                       setShowAddForm(false);
-                      setNewPatient({ name: '', age: '', moneySpent: '', stage: '', project: '' });
+                      setNewPatient({ name: '', age: '', email: '', phone: '', date_issued: '', moneySpent: '', stage: '', project: '' });
                     }}
                     className="flex-1 bg-gray-200 text-gray-700 py-2 rounded-lg hover:bg-gray-300 transition-colors"
                   >
