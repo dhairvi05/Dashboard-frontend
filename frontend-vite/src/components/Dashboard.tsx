@@ -1,5 +1,6 @@
 // import { useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { StatsCards } from './dashboard/StatsCards';
 // import { SpendingChart } from './dashboard/SpendingChart';
 import { UtilizationChart } from './dashboard/UtilizationChart';
@@ -20,6 +21,7 @@ export function Dashboard({onLogout}: DashboardProps) {
   const filteredPatients = patientList;
   const totalSpent = filteredPatients.reduce((sum, p) => sum + (p.moneySpent ?? 0), 0);
   const totalUsers = filteredPatients.length;
+  const location = useLocation();
 
   useEffect(() => {
   const loadDashboardData = async () => {
@@ -109,7 +111,7 @@ export function Dashboard({onLogout}: DashboardProps) {
   };
 
   loadDashboardData();
-}, [selectedProject]);
+}, [selectedProject, location.pathname]);
 
 if (loading) {
   return (
