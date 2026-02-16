@@ -211,7 +211,9 @@ export function Admin({ onLogout }: { onLogout: () => void }) {
                   <input
                     type="tel"
                     value={newPatient.phone}
-                    onChange={(e) => setNewPatient({ ...newPatient, phone: e.target.value })}
+                    onChange={(e) => setNewPatient({ ...newPatient, phone: e.target.value.replace(/\D/g, '') })}
+                    pattern='[6-9]{1}[0-9]{9}'
+                    maxLength={10}
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                     required
                   />
