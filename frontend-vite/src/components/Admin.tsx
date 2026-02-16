@@ -262,11 +262,11 @@ export function Admin({ onLogout }: { onLogout: () => void }) {
                     Project *
                   </label>
                   <input
-                    type="text"
+                    type="number"
                     value={newPatient.project}
                     onChange={(e) => setNewPatient({ ...newPatient, project: e.target.value })}
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder='Project X'
+                    placeholder='Project ID'
                     required
                   />
                 </div>
