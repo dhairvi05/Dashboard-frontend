@@ -23,6 +23,17 @@ export function Admin({ onLogout }: { onLogout: () => void }) {
     project: '',
   });
 
+  const mapPatient = (p: any) => ({
+  id: p.id?.toString(),
+  name: p.name,
+  moneySpent: Number(p.moneySpent) || 0,
+  stage: p.stage ?? 1,
+  project:
+    p.project ??
+    p.project_name ??       // backend JOIN case
+    (p.project_id ? `Project ${p.project_id}` : "—"),
+  });
+
   useEffect(() => {
     const fetchAdminPatients = async () => {
         try {
@@ -30,16 +41,7 @@ export function Admin({ onLogout }: { onLogout: () => void }) {
             const res = await fetch(`${import.meta.env.VITE_API_URL}/patients`);
             const data = await res.json();
             console.log("ADMIN /patients RAW DATA:", data);
-            setPatients(Array.isArray(data) ? data.map((p: any) => ({
-              id: p.id?.toString(),
-              name: p.name,
-              age: Number(p.age),
-              moneySpent: Number(p.moneySpent) || 0,
-              stage: p.stage ?? 1,
-              project: p.project ?? "—",
-            }))
-          : []
-        );
+            setPatients(Array.isArray(data) ? data.map(mapPatient) : []);
       } catch (err) {
         console.error("Admin fetch error:", err);
       }
@@ -67,18 +69,7 @@ export function Admin({ onLogout }: { onLogout: () => void }) {
       }
       const refreshed = await fetch(`${import.meta.env.VITE_API_URL}/patients`);
       const data = await refreshed.json();
-      setPatients(
-        Array.isArray(data) ? data.map((p: any) => ({
-          id: p.id?.toString(),
-          name: p.name,
-          moneySpent: Number(p.moneySpent) || 0,
-          stage: p.stage ?? 1,
-          project:
-          p.project ??
-          (p.project_id ? `Project ${p.project_id}` : "—"),
-        }))
-        : []
-      );
+      setPatients(Array.isArray(data) ? data.map(mapPatient) : []);
       setShowAddForm(false);
       setNewPatient({ name: '', age: '', moneySpent: '', stage: '', project: '' });
     } catch (err) {
@@ -88,22 +79,13 @@ export function Admin({ onLogout }: { onLogout: () => void }) {
   };
 
   const handleDeletePatient = async (id: string) => {
-    if (window.confirm('Are you sure you want to delete this patient?')) return;
+    if (!window.confirm('Are you sure you want to delete this patient?')) return;
     try  {
       const res = await fetch(`${import.meta.env.VITE_API_URL}/patients/${id}`, { method: 'DELETE' });
       if (!res.ok) throw new Error();
       const refreshed = await fetch(`${import.meta.env.VITE_API_URL}/patients`);
       const data = await refreshed.json();
-      setPatients(
-        Array.isArray(data) ? data.map((p: any) => ({
-          id: p.id?.toString(),
-          name: p.name,
-          moneySpent: Number(p.moneySpent) || 0,
-          stage: p.stage ?? 1,
-          project: p.project ?? "—",
-        }))
-        : []
-      );
+      setPatients(Array.isArray(data) ? data.map(mapPatient) : []);
     } catch (err) {
       alert("Failed to delete patient. Please try again.");
       console.error("Error deleting patient:", err);
