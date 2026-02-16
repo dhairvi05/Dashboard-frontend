@@ -85,11 +85,26 @@ export function Admin({ onLogout }: { onLogout: () => void }) {
     }
   };
 
-  const handleDeletePatient = (id: string) => {
-    if (window.confirm('Are you sure you want to delete this patient?')) {
-      const updatedPatients = patients.filter(p => p.id !== id);
-      setPatients(updatedPatients);
-      localStorage.setItem('adminPatients', JSON.stringify(updatedPatients));
+  const handleDeletePatient = async (id: string) => {
+    if (window.confirm('Are you sure you want to delete this patient?')) return;
+    try  {
+      const res = await fetch(`${import.meta.env.VITE_API_URL}/patients/${id}`, { method: 'DELETE' });
+      if (!res.ok) throw new Error();
+      const refreshed = await fetch(`${import.meta.env.VITE_API_URL}/patients`);
+      const data = await refreshed.json();
+      setPatients(
+        Array.isArray(data) ? data.map((p: any) => ({
+          id: p.id?.toString(),
+          name: p.name,
+          moneySpent: Number(p.moneySpent) || 0,
+          stage: p.stage ?? 1,
+          project: p.project ?? "—",
+        }))
+        : []
+      );
+    } catch (err) {
+      alert("Failed to delete patient. Please try again.");
+      console.error("Error deleting patient:", err);
     }
   };
 
