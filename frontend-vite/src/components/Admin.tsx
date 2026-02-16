@@ -59,7 +59,7 @@ export function Admin({ onLogout }: { onLogout: () => void }) {
           name: newPatient.name,
           moneySpent: Number(newPatient.moneySpent),
           stage: Number(newPatient.stage),
-          projectId: 1,
+          projectId: Number(newPatient.project),
         }),
       });
       if(!res.ok) {
