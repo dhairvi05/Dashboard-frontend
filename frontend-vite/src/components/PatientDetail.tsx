@@ -1,6 +1,8 @@
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import jsPDF from 'jspdf';
+import { toPng } from 'html-to-image';
 import { PatientHeader } from './patient/PatientHeader';
 import { JourneyTimeline } from './patient/JourneyTimeline';
 import { ProcessStages } from './patient/ProcessStages';
@@ -57,6 +59,7 @@ export function PatientDetail({onLogout}: PatientDetailProps) {
   const [graphsLoading, setGraphsLoading] = useState(0);
   const { id } = useParams();
   const navigate = useNavigate();
+  const pageRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
     setPatient(null);
@@ -432,10 +435,124 @@ if (loading || graphsLoading > 0) {
     return null;
   }
 
+  // const handleDownloadPDF = () => {
+  //   if(!patient) return;
+  //   const doc = new jsPDF();
+  //   let y = 10;
+  //   // Title
+  //   doc.setFontSize(16);
+  //   doc.text("Patient Report", 10, y);
+  //   y += 10;
+
+  //   // Section Patient Overview
+  //   doc.setFontSize(12);
+  //   doc.text("Patient Overview", 10, y);
+  //   y += 8;
+  //   doc.setFontSize(10);
+  //   doc.text(`Name: ${patient.name}`, 10, y);
+  //   y += 6;
+  //   doc.text(`Age: ${patient.age} years`, 10, y);
+  //   y += 6;
+  //   doc.text(`Clinic Name: ${patient.clinicName ?? '-'}`, 10, y);
+  //   y += 6;
+  //   doc.text(`Warranty Valid Until: ${patient.warrantyValidity ? new Date(patient.warrantyValidity).toLocaleDateString() : '-'}`, 10, y);
+  //   y += 6;
+  //   doc.text(`Device Serial Number: ${patient.deviceSerialNumber ?? 'Not Assigned'}`, 10, y);
+
+  //   // Section Grippy Device Information
+  //   y += 10;
+  //   doc.setFontSize(12);
+  //   doc.text("Grippy Device Information", 10, y);
+  //   y += 8;
+  //   doc.setFontSize(10);
+  //   const leftX = 10;
+  //   const rightX = 110;
+  //   doc.text(`Grippy ID: ${patient.grippyDevice?.grippyId ?? '-'}`, leftX, y);
+  //   doc.text(`Charge Cycle: ${patient.grippyDevice?.chargeCycle ?? '-'}`, rightX, y);
+  //   y += 6;
+  //   doc.text(`Usage Hours: ${patient.grippyDevice?.usageHours ?? '-'}`, leftX, y);
+  //   doc.text(`Number of Cycles: ${patient.grippyDevice?.numberOfCycles ?? '-'}`, rightX, y);
+  //   y += 6;
+  //   doc.text(`Max Temperature: ${patient.grippyDevice?.maxTemp ?? '-'}°C`, leftX, y);
+  //   doc.text(`Min Temperature: ${patient.grippyDevice?.minTemp ?? '-'}°C`, rightX, y);
+  //   y += 6;
+  //   doc.text(`Last Clinic Visit: ${patient.grippyDevice?.clinicVisited ? patient.grippyDevice.dateVisit : 'No'}`, leftX, y);
+  //   doc.text(`Date Sent: ${patient.grippyDevice?.dateSent ?? '-'}`, rightX, y);
+  //   y += 6;
+  //   doc.text(`Type of Service: ${patient.grippyDevice?.typeOfService ?? '-'}`, leftX, y);
+
+  //   // Service Info
+  //   y += 10;
+  //   doc.setFontSize(12);
+  //   doc.text("Service Information", 10, y);
+  //   y += 8;
+  //   doc.setFontSize(10);
+  //   // Row 1
+  //   doc.text(
+  //     `Last Service Call: ${patient.service?.lastServiceCall ?? "—"}`,
+  //     leftX,
+  //     y
+  //   );
+  //   doc.text(
+  //     `Next Service Call: ${patient.service?.nextServiceCall ?? "—"}`,
+  //     rightX,
+  //     y
+  //   );
+  //   y += 6;
+  //   // Row 2
+  //   doc.text(
+  //     `Days Without Issues: ${
+  //       patient.service?.daysWithoutIssues ?? "—"
+  //     }`,
+  //     leftX,
+  //     y
+  //   );
+  //   doc.text(
+  //     `Last Used Location: ${
+  //       patient.service?.lastUsedLocation ?? "—"
+  //     }`,
+  //     rightX,
+  //     y
+  //   );
+
+  //   doc.save(`patient-${patient.name}.pdf`);
+  //   console.log("PDF button clicked");
+  //   console.log("Patient Data", patient);
+  // }
+
+  const handleDownloadPDF = async () => {
+    if(!pageRef.current) return;
+    const dataUrl = await toPng(pageRef.current, {
+      pixelRatio: 2,
+      cacheBust: true,
+    });
+    const pdf = new jsPDF('p', 'mm', 'a4');
+    const img = new Image();
+    img.src = dataUrl;
+    await new Promise((resolve) => {
+      img.onload = resolve;
+    });
+    const pdfWidth = pdf.internal.pageSize.getWidth();
+    const pdfHeight = pdf.internal.pageSize.getHeight();
+    const imgWidth = pdfWidth;
+    const imgHeight = (img.height * imgWidth) / img.width;
+    let heightLeft = imgHeight;
+    let position = 0;
+    pdf.addImage(dataUrl, 'PNG', 0, 0, imgWidth, imgHeight);
+    heightLeft -= pdfHeight;
+    while(heightLeft > 0) {
+      position = -(imgHeight - heightLeft);
+      pdf.addPage();
+      pdf.addImage(dataUrl, 'PNG', 0, position, imgWidth, imgHeight);
+      heightLeft -= pdfHeight;
+    }
+    pdf.save(`patient-${patient.name}.pdf`);
+  }
+
   console.log("API URL =", import.meta.env.VITE_API_URL);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-8">
+    <div ref={pageRef} className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-8">
       <div className="max-w-7xl mx-auto">
         <Header 
           title={`Patient Profile: ${patient.name}`}
@@ -449,6 +566,7 @@ if (loading || graphsLoading > 0) {
           <ArrowLeft size={20} className="mr-2" />
           Back to Dashboard
         </button>
+        <button onClick={handleDownloadPDF} className='mb-6 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors'>Download PDF</button>
 
         <PatientHeader patient={patient} />
         <ProcessStages processStages={patient.processStages} />
