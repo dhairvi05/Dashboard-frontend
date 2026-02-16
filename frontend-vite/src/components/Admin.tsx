@@ -73,7 +73,9 @@ export function Admin({ onLogout }: { onLogout: () => void }) {
           name: p.name,
           moneySpent: Number(p.moneySpent) || 0,
           stage: p.stage ?? 1,
-          project: p.project ?? "—",
+          project:
+          p.project ??
+          (p.project_id ? `Project ${p.project_id}` : "—"),
         }))
         : []
       );
