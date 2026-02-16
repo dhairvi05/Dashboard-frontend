@@ -79,9 +79,11 @@ export function Admin({ onLogout }: { onLogout: () => void }) {
   };
 
   const handleDeletePatient = async (id: string) => {
+    console.log("Deleting patient with ID:", id);
     if (!window.confirm('Are you sure you want to delete this patient?')) return;
     try  {
       const res = await fetch(`${import.meta.env.VITE_API_URL}/patients/${id}`, { method: 'DELETE' });
+      console.log("Delete response status:", res.status);
       if (!res.ok) throw new Error();
       const refreshed = await fetch(`${import.meta.env.VITE_API_URL}/patients`);
       const data = await refreshed.json();
