@@ -7,6 +7,7 @@ interface Patient {
   moneySpent: number;
   stage: number;
   project: string;
+  grippyId: number | null,
 }
 
 interface PatientsTableProps {
@@ -89,8 +90,8 @@ export function PatientsTable({ patients }: PatientsTableProps) {
                 </td>
                 <td className="px-6 py-4">
                   <div className="flex items-center">
-                    <div className="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
-                    <span className="text-gray-600">Active</span>
+                    <div className={`w-2 h-2 bg-green-500 rounded-full mr-2 ${patient.grippyId ? 'bg-green-500' : 'bg-gray-400'}`}></div>
+                    <span className="text-gray-600">{patient.grippyId ? 'Active' : 'Inactive'}</span>
                   </div>
                 </td>
               </tr>

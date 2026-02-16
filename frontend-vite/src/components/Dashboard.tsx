@@ -53,6 +53,7 @@ export function Dashboard({onLogout}: DashboardProps) {
         moneySpent: Number(row.money_spent) || 0,
         project: `Project ${row.project_id}`,
         stage: stageMap.get(row.p_id)!,
+        grippyId: row.g_id,
 
         profilePic:
           "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=400",
